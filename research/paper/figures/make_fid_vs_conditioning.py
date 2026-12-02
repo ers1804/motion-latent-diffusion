@@ -4,6 +4,8 @@ Reads the test reports and the K=5 test dumps of the selected checkpoints; run f
   python research/paper/figures/make_fid_vs_conditioning.py [--out <pdf>]
 The figure shows the runs of the main table. The rank correlation quoted in the text is per model, with seeds
 averaged, over the models of the main table and the encoder ablations, and is printed with its p-value.
+The correlation over the single runs is printed too but not drawn, since the runs are not independent and
+the panels would then show other values than the text.
 """
 import argparse
 import json
@@ -79,7 +81,7 @@ def main():
     rho_ecs = spearmanr(f, [r["ECS"] for r in runs]).correlation
     print(f"{len(runs)} runs; Spearman FID vs ADE {rho_ade:+.2f}, FID vs ECS {rho_ecs:+.2f}")
 
-    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.75), sharex=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.70), sharex=True)
     for ax, key, label in ((axes[0], "ADE", "Mean ADE (m) $\\downarrow$"), (axes[1], "ECS", "ECS $\\uparrow$")):
         for r in runs:
             name, color = FAMILY[r["family"]]
@@ -93,8 +95,8 @@ def main():
         for side in ("left", "bottom"):
             ax.spines[side].set_color(MUTED)
         ax.set_xlabel("Test FID $\\downarrow$", color=INK)
-    axes[0].set_title(f"(a) Spearman $\\rho = {rho_ade:+.2f}$", fontsize=7, color=INK, loc="left")
-    axes[1].set_title(f"(b) Spearman $\\rho = {rho_ecs:+.2f}$", fontsize=7, color=INK, loc="left")
+    axes[0].set_title("(a)", fontsize=7, color=INK, loc="left")
+    axes[1].set_title("(b)", fontsize=7, color=INK, loc="left")
 
     handles = [Line2D([], [], marker="s", ls="none", ms=4.5, color=c, label=n) for n, c in FAMILY.values()]
     handles += [Line2D([], [], marker="o", ls="none", ms=4.5, color=MUTED, mfc="none", label="uniform data"),

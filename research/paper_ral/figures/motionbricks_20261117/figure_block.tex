@@ -1,11 +1,15 @@
 % Mohan-owned realization figure. Keep this input during the next paper sync.
 % The _embedded file is Mohan's FINAL_MOTIONBRICKS_CARLA.pdf with its two fonts embedded (Ghostscript, images untouched).
+% Edited in the PDF on 2026-12-02 (edit_figure_20261202.py, the generator is not in this repository). The footer line is
+% removed and cropped, the page is 5 pt wider so that the last time label is whole, and the offset axis is in meters.
+% The same three changes belong in the generator before the figure is rendered again.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/motionbricks_20261117/FINAL_MOTIONBRICKS_CARLA_embedded.pdf}
   \caption{One \method sample is realized downstream with MotionBricks~\cite{wang2026motionbricks}, explicit
-  path and timing constraints and contact IK. Matched steps, paired head views, a pause
-  sequence and projected paths expose the edits. Traces span the full clip,
-  and dots mark the selected times. Head changes are relative to the refined walk.}
+  path and timing constraints, and contact IK. Matched steps, paired head views, a pause
+  sequence and projected paths expose the edits. Times are in seconds. Traces span the full clip,
+  and dots mark the selected times. Head changes are relative to the refined walk. Crops follow the body.}
   \label{fig:realization}
+  \vspace{-5pt}% the cropped figure is 9 pt lower, and 5 pt less let both columns of this page end level
 \end{figure*}

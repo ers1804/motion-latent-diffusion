@@ -1,0 +1,15 @@
+% Builds figure.pdf from figure_source.tex. Run from research/paper_ral, where the panel paths resolve:
+%   pdflatex -jobname=figure figures/carla_main_20261117/figure_standalone.tex && mv figure.pdf figures/carla_main_20261117/
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{graphicx,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit}
+\usepackage[active,tightpage]{preview}
+\PreviewEnvironment{tikzpicture}
+\setlength\PreviewBorder{0pt}
+\begin{document}
+\input{figures/carla_main_20261117/figure_source.tex}
+\end{document}
