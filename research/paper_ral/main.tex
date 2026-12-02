@@ -255,7 +255,7 @@ For each test condition we draw $K{=}5$ samples, take the root ground-plane path
 
 \paragraph{Ego-Coupling Score.}
 \label{sec:behavior}
-A pedestrian \emph{stops} if the root speed stays below 0.2\,m/s for at least 1\,s. For condition $\mathbf{e}$, $\hat{p}(\mathrm{stop}\mid\mathbf{e})$ is the fraction of the $K$ samples that stop. ECS is the mean of $\hat{p}$ over conditions whose recorded pedestrian stops minus its mean over conditions whose pedestrian walks. It is 0 for a model that ignores the vehicle and 1 for perfect coupling. A predictor that stops too often can also score high, so we always report the Brier score of $\hat{p}$ against the recorded label with it. From that score we subtract the sampling noise of the $K$ draws, $\hat{p}(1-\hat{p})/(K-1)$ per condition, which otherwise penalizes a model for spreading its samples. We adopted this correction after the test pass (uncorrected, \method scores 0.191 and the prior 0.211). Stopping occurs in 24\% of test conditions. Crossing the vehicle's path occurs in about 2\%, which is too rare to score.
+A pedestrian \emph{stops} if the root speed stays below 0.2\,m/s for at least 1\,s. For condition $\mathbf{e}$, $\hat{p}(\mathrm{stop}\mid\mathbf{e})$ is the fraction of the $K$ samples that stop. ECS is the mean of $\hat{p}$ over conditions whose recorded pedestrian stops minus its mean over conditions whose pedestrian walks. It is 0 for a model that ignores the vehicle and 1 for perfect coupling. A predictor that stops too often can also score high, so we always report the Brier score of $\hat{p}$ against the recorded label with it. From that score we subtract the sampling noise of the $K$ draws, $\hat{p}(1-\hat{p})/(K-1)$ per condition, which otherwise penalizes a model for spreading its samples. We adopted this correction after the test pass (uncorrected, \method scores 0.191 and the prior 0.211). Stopping occurs in 24\% of test conditions. Crossing the vehicle's path occurs in 0.5\%, which is too rare to score.
 
 \paragraph{Seeds, statistics and selection.}
 The four main models, the two encoder ablations and the two priors have three seeds each and the trainable full-sequence run has one. Each seed's checkpoint is the one with the lowest validation FID among 50 saved every 100 epochs, and each model's guidance scale $w$ is the one in $\{5, 10, 15\}$ with the lowest validation FID averaged over its seeds. The priors see the real ego trajectory during training-time validation, so their checkpoints are chosen by an offline validation pass with the ego zeroed.
@@ -344,7 +344,7 @@ Guidance buys coupling only up to $w{=}5$. On validation, \method's ECS is 0.25 
 \label{sec:design}
 
 \paragraph{Pooled against full-sequence conditioning.}
-Attending to 196 encoder tokens instead of one pooled token worsens mean ADE by 0.26\,m on test and 0.37\,m on validation, our pre-specified primary contrast. \fullseq improves coverage (MM 3.92 versus 3.10, minADE lower by 0.11\,m), FID and test Brier (0.162 versus 0.180, level on validation). It processes 201 rather than 6 tokens per denoising step. Without IA, the ECS gap (0.31 versus 0.27) meets our rule on validation only. With IA, \method couples better (0.21 versus 0.10). A likely cause is that pretraining aligns only the pooled token.
+Attending to 196 encoder tokens instead of one pooled token worsens mean ADE by 0.26\,m on test and 0.37\,m on validation, our pre-specified primary contrast. \fullseq improves coverage (MM 3.92 versus 3.10, minADE lower by 0.11\,m), FID and test Brier (0.162 versus 0.180, level on validation). It processes 201 rather than 6 tokens per denoising step. Without IA, the ECS gap (0.31 versus 0.27) meets our rule on validation only. With IA, \method couples better (0.21 versus 0.10). Pretraining aligns only the pooled token.
 
 \paragraph{Freezing and pretraining.}
 Table~\ref{tab:design} compares frozen, trainable and from-scratch encoders under identical selection. Freezing improves test ADE, minADE and ECS over pretrained trainable encoders by 0.09\,m, 0.25\,m and 0.07 before rounding, meeting our rule. On validation only the latter two do. FID is level (5.67 versus 5.65). Trainable pretrained and scratch encoders are indistinguishable on every metric in both partitions, so pretraining helps only while the encoder stays frozen. The pre-specified last-checkpoint comparison retains this pattern with worse FID, but the ADE gap to the frozen encoder (0.07\,m) fails the rule. A single-seed trainable full-sequence run barely couples (ECS 0.04 versus 0.27).
@@ -376,7 +376,7 @@ Table~\ref{tab:design} compares frozen, trainable and from-scratch encoders unde
 
 Table~\ref{tab:controls} manipulates \method's ego input without retraining. A vehicle from another scene removes coupling (ECS 0.00), gives prior-level ADE and worsens Brier from 0.18 to 0.30, as the model reacts confidently to the wrong vehicle. A stationary vehicle also removes most coupling (ECS 0.06), indicating sensitivity to motion beyond position. Continuing the first second at constant velocity retains ECS (0.31 on test, 0.30 against 0.36 on validation, indistinguishable under our rule) and most of the ADE gain (ADE 2.60\,m). Early motion carries the stop decision, while later input refines the path. The 1\,s ADE cost and all ADE and ECS gaps to stationary, other-scene or zeroed input meet our rule on both partitions.
 
-After the same first second, we also let the vehicle continue at constant speed or brake at 2\,m/s$^2$ to a stop. Braking lowers generated stop probability from 0.23 to 0.15 and adds 1.0\,m to the root path on test, both under our rule. Among vehicles faster than 2\,m/s the shift is $-0.11$, and $-0.29$ where the recorded pedestrian stops. On validation the latter is $-0.28$, while the overall shift of $-0.03$ fails the rule. Recordings cannot validate the response to this never-driven plan.
+After the same first second, we also let the vehicle continue at constant speed or brake at 2\,m/s$^2$ to a stop. Braking lowers generated stop probability from 0.23 to 0.15 and adds 1.0\,m to the root path on test, both under our rule. Among vehicles faster than 2\,m/s the change is $-0.11$, and $-0.29$ where the recorded pedestrian stops ($-0.28$ on validation, where the overall $-0.03$ fails the rule). Shifting the whole path 10\,m away from the pedestrian lowers test stop probability from 0.21 to 0.16. A 10\,m shift closer gives 0.29 if the vehicle still starts at least 5\,m away. Both meet our rule on test, the second also on validation. No recording validates these responses.
 
 \begin{table}[t]
   \centering
@@ -413,13 +413,12 @@ By a protocol fixed beforehand, we scored the same checkpoints once on root path
 
 % Mohan CARLA revision. Preserve this hook when syncing the paper.
 \input{figures/carla_main_20261117/figure_block.tex}
+\input{figures/motionbricks_20261117/figure_block.tex}
 
 \subsection{Comparison with PedGen}
 \label{sec:pedgen}
 
 The released context-free PedGen~\cite{liu2025pedgen} cannot use a vehicle path. We compare the shared root path on test over the first 1.95\,s, within its 2\,s horizon. With $K{=}5$, mean ADE is 0.575\,m for \method, 0.632\,m for \fullseq, 0.733\,m for the prior and 0.794\,m for PedGen. \method's 0.22\,m lead over PedGen excludes zero for every seed, but even the ego-blind prior is 0.06\,m closer. PedGen walks at a median 0.65\,m/s versus 1.26\,m/s in our data. Domain mismatch therefore contributes to the gap and motivates retraining for transfer.
-
-\input{figures/motionbricks_20261117/figure_block.tex}
 
 \subsection{Qualitative Results}
 \input{figures/motionbricks_20261117/qualitative_text.tex}
@@ -430,11 +429,11 @@ The released context-free PedGen~\cite{liu2025pedgen} cannot use a vehicle path.
 \label{sec:limitations}
 %----------------------------------------------------------------------
 
-FID favors full-sequence attention with interaction-aware data, the most weakly coupled of the four main models. Scene-level splits, multiple seeds, per-condition metrics and an unconditional prior trained on the same data are needed alongside FID.
+FID favors full-sequence attention with interaction-aware data, the most weakly coupled of the four main models. Scene-level splits, multiple seeds, per-condition metrics and a prior trained on the same data are needed alongside FID.
 
 \begin{itemize}
   \item \textbf{Body pose quality.} Generated motion inherits canonical body shape, sliding feet and damped articulation (Section~\ref{sec:posequality}). Median skate is 0.93 versus 0.96 for the corresponding labels, and articulation is 0.72 of theirs. Relabeling and retraining remain necessary.
-  \item \textbf{Observational coupling.} Our data holds almost no pedestrian in the vehicle's path, and near it in the everyday drives \method does not beat the prior (Section~\ref{sec:rests}). The braking response is unvalidated.
+  \item \textbf{Observational coupling.} Our data holds almost no pedestrian in the vehicle's path, and near it in the everyday drives \method does not beat the prior (Section~\ref{sec:rests}).
   \item \textbf{Known future.} \method takes the vehicle's full 9.8\,s path, which suits simulation, not online prediction.
   \item \textbf{Condition and coverage.} The condition excludes maps, other agents and traffic control. Full-body tests rest on nuScenes and Waymo. A robot's 2D trajectory could serve as input after retraining, for example on JRDB~\cite{martinmartin2023jrdb}.
   \item \textbf{Metrics.} ECS covers stopping only. At the reported guidance the prior has a better energy score than \method (Section~\ref{sec:fid}). FID is benchmark-specific, and no perceptual study was conducted.

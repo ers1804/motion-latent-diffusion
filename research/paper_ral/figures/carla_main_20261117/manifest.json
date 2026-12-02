@@ -8,12 +8,18 @@
     "ped_min_move": 0.65
   },
   {
-    "label": "nuScenes M005_1",
-    "dir": "supp/fig2_fix_20261117/08",
-    "file": "08",
-    "header": "\\textbf{nuScenes, walking example.} The recorded pedestrian and all eight generated samples keep walking.",
-    "car_min_sep": 5.0,
-    "ped_min_move": 0.35
+    "label": "nuScenes 103_28",
+    "dir": "supp/fig4_cross_20261202/00C",
+    "file": "00C",
+    "header": "\\textbf{nuScenes, crossing example.} The recorded pedestrian and all eight generated samples cross in front of the waiting vehicle.",
+    "instants": [
+      0,
+      3,
+      6,
+      9.7
+    ],
+    "car_min_sep": 10.0,
+    "ped_min_move": 0.65
   },
   {
     "label": "Staged 0008_37",

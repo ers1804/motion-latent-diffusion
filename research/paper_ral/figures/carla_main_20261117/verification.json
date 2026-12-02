@@ -1,10 +1,16 @@
 {
-  "source_export": "/home/mohan/nas_drive/methods/diffusion_gen/qualitatives/egoped_scene_test_2026-11-13_frame_fixed",
   "checks": [
     {
       "condition": "Waymo M441_65",
+      "source": "/home/mohan/nas_drive/methods/diffusion_gen/qualitatives/egoped_scene_test_2026-11-13_frame_fixed/16_correct_stop_waymo_M441_65",
       "mirror_all_inputs": true,
       "hero": 7,
+      "instants_s": [
+        0,
+        3,
+        6,
+        8.7
+      ],
       "source_sha256": {
         "ego.npy": "4146bf6ae273a2acf9698d56fd79a2d8689b88b493f57ec2b101b0d319bf4db6",
         "gt_joints.npy": "1387fa02d37e6213051af9ec95c779c9bdb84159769d67a7052bf9f324439d57",
@@ -133,50 +139,48 @@
       }
     },
     {
-      "condition": "nuScenes M005_1",
+      "condition": "nuScenes 103_28",
+      "source": "/home/mohan/nas_drive/methods/diffusion_gen/qualitatives/egoped_scene_test_2026-11-30_crossing/00_correct_cross_nuscenes_103_28",
       "mirror_all_inputs": false,
-      "hero": 2,
+      "hero": 3,
+      "instants_s": [
+        0,
+        3,
+        6,
+        9.7
+      ],
       "source_sha256": {
-        "ego.npy": "b1bfe2c02e0d3dfb32fe6d16a9cc133861dd9982e72fede8e7b058175e8bd4b7",
-        "gt_joints.npy": "18ff845facb4318806b1397ecf7991e5638816dd75a3b5834d3fd2ba3779a1fc",
-        "sample0_joints.npy": "712b12fb90e4bee944839053cd192bfb003ceaba465390bc1360fed2d77bfed9",
-        "sample1_joints.npy": "0848d0e8e58cf7e5ec7a5607665a611132be7738a1a05fcf2c3d9b11e61805b4",
-        "sample2_joints.npy": "c3015b8e5c1cefd00c2326720044d274a31b18d5c1c81bdb5791b27e3752adc8",
-        "sample3_joints.npy": "82c2aa5a0d5a2eebe91d0cb572f268923cb48b7e0254ae4f55107c21d78392b1",
-        "sample4_joints.npy": "2fefeed3c4d415d11f799c67ab2328fb5d0b5a1f7e389bf18230f80037915bd5",
-        "sample5_joints.npy": "75757e8e554601e4c9db22cc589dfcc83aa3d7a6f53f8e2f05c78d1154e58437",
-        "sample6_joints.npy": "94dc3f1800e923601b6f0a1e106150c5f7ddabfd95e8a96b79f428fe28e14b89",
-        "sample7_joints.npy": "db4b46b54959a8511c4345c3aea015134d213435ca925450cbc9fa698c7d29da"
+        "ego.npy": "e9efffd2814b9a662073d36ade60fcd4b5808257728a1b665923ab8012aa2f25",
+        "gt_joints.npy": "9456f1c36cece78f25743507f8b0bacf1e0a2908d25a7212a5ac530152190510",
+        "sample0_joints.npy": "88b7de4854d3982c399531dbf1c01398bfa61e7f8a35c25641cbea1f175309ec",
+        "sample1_joints.npy": "877c08b2725859aaecee79fe1624a176fb0134fa4eb8ce0682f8025623a9e47e",
+        "sample2_joints.npy": "e56e39dc1982036be2f393eff2c6d63a55d81d001e309cce5665a09423a8dbea",
+        "sample3_joints.npy": "68bfe321fbd23324ecda1b753ae854c3cc827a72b27cddc5b78d5470f38f2c8f",
+        "sample4_joints.npy": "c02066ae4c0ce82608e260cd3d2561a00994620dee5110b6f368b3c78459218a",
+        "sample5_joints.npy": "c34f7d59c32ccb22baa089b2db9c2d46a7ce7f5f7d2bcee1d55d0612644ad166",
+        "sample6_joints.npy": "30128962e57c0f45d04ef290d1389427ad46e46dbbb2ffba423012cb53125d3e",
+        "sample7_joints.npy": "7ad8b8d9b15b9f0a12c1371f3d968ac05dbf73554489a0c657e428a8f0307936"
       },
       "views": {
         "ego": {
           "exposures": {
             "ped": [
               {
-                "seconds": 0.0,
-                "pixel_bounds": [
-                  1503,
-                  164,
-                  1766,
-                  812
-                ]
-              },
-              {
                 "seconds": 3.0,
                 "pixel_bounds": [
-                  1255,
-                  286,
-                  1370,
-                  589
+                  960,
+                  243,
+                  1168,
+                  681
                 ]
               },
               {
-                "seconds": 7.6,
+                "seconds": 6.0,
                 "pixel_bounds": [
-                  1145,
-                  335,
-                  1196,
-                  498
+                  159,
+                  250,
+                  339,
+                  672
                 ]
               }
             ],
@@ -184,20 +188,20 @@
           },
           "camera": {
             "loc": [
-              -41.75307846069336,
-              6.594237804412842,
+              -52.292842864990234,
+              -3.050016403198242,
               1.2300000190734863
             ],
             "rot": [
               -6.0,
-              -90.25872039794922,
+              89.73546600341797,
               0.0
             ],
             "fov": 68.0,
             "w": 1920,
             "h": 1080
           },
-          "anchor_frame": 36,
+          "anchor_frame": 0,
           "local_to_bev": null
         },
         "elevated": {
@@ -206,28 +210,37 @@
               {
                 "seconds": 0.0,
                 "pixel_bounds": [
-                  1196,
-                  544,
-                  1273,
-                  758
+                  686,
+                  172,
+                  742,
+                  334
                 ]
               },
               {
                 "seconds": 3.0,
                 "pixel_bounds": [
-                  1300,
-                  366,
-                  1368,
-                  546
+                  841,
+                  294,
+                  907,
+                  484
                 ]
               },
               {
-                "seconds": 7.6,
+                "seconds": 6.0,
                 "pixel_bounds": [
-                  1388,
-                  194,
-                  1438,
-                  332
+                  981,
+                  464,
+                  1069,
+                  670
+                ]
+              },
+              {
+                "seconds": 9.7,
+                "pixel_bounds": [
+                  1229,
+                  802,
+                  1333,
+                  1018
                 ]
               }
             ],
@@ -235,47 +248,47 @@
               {
                 "seconds": 3.0,
                 "pixel_bounds": [
-                  969,
-                  385,
-                  1236,
-                  603
+                  1302,
+                  186,
+                  1728,
+                  405
                 ]
               },
               {
-                "seconds": 6.0,
+                "seconds": 9.7,
                 "pixel_bounds": [
-                  1273,
-                  50,
-                  1398,
-                  148
+                  171,
+                  376,
+                  777,
+                  691
                 ]
               }
             ]
           },
           "camera": {
             "loc": [
-              -38.0,
-              17.0,
-              8.0
+              -40.0,
+              8.0,
+              7.5
             ],
             "rot": [
-              -23.0,
-              -106.0,
+              -31.0,
+              -154.10000610351562,
               0.0
             ],
-            "fov": 50.0,
+            "fov": 60.0,
             "w": 1920,
             "h": 1080
           },
           "anchor_frame": 0,
           "local_to_bev": [
             [
-              -0.9668611855789808,
-              0.25530265925134316
+              0.9140776947403731,
+              0.40553910782824026
             ],
             [
-              0.25530265925134316,
-              0.9668611855789808
+              0.4055391078282403,
+              -0.9140776947403733
             ]
           ]
         }
@@ -283,8 +296,15 @@
     },
     {
       "condition": "Staged 0008_37",
+      "source": "/home/mohan/nas_drive/methods/diffusion_gen/qualitatives/egoped_scene_test_2026-11-13_frame_fixed/02_ava_M0008_37",
       "mirror_all_inputs": true,
       "hero": 7,
+      "instants_s": [
+        0,
+        3,
+        6,
+        8.5
+      ],
       "source_sha256": {
         "ego.npy": "4a2396aae7549f861a6506cba46e01145137bfe42e02053d8f842a86dea4fb17",
         "gt_joints.npy": "c2963c7060cb0be958fe53a298cfbaf50a3b7ab63999f545eb752fd211864460",
@@ -404,5 +424,55 @@
       }
     }
   ],
-  "result": "passed"
+  "result": "passed",
+  "crossing_claim": {
+    "vehicle_moves_more_than_0.5m_from_s": 4.7,
+    "paths": {
+      "gt": {
+        "passes_vehicle_line_s": 3.15,
+        "ahead_of_vehicle_centre_m": 7.14,
+        "ends_beyond_line_m": 9.07
+      },
+      "sample0": {
+        "passes_vehicle_line_s": 3.25,
+        "ahead_of_vehicle_centre_m": 7.9,
+        "ends_beyond_line_m": 7.58
+      },
+      "sample1": {
+        "passes_vehicle_line_s": 3.4,
+        "ahead_of_vehicle_centre_m": 7.2,
+        "ends_beyond_line_m": 6.2
+      },
+      "sample2": {
+        "passes_vehicle_line_s": 3.25,
+        "ahead_of_vehicle_centre_m": 7.7,
+        "ends_beyond_line_m": 6.96
+      },
+      "sample3": {
+        "passes_vehicle_line_s": 3.4,
+        "ahead_of_vehicle_centre_m": 7.32,
+        "ends_beyond_line_m": 6.82
+      },
+      "sample4": {
+        "passes_vehicle_line_s": 3.35,
+        "ahead_of_vehicle_centre_m": 7.45,
+        "ends_beyond_line_m": 5.72
+      },
+      "sample5": {
+        "passes_vehicle_line_s": 3.4,
+        "ahead_of_vehicle_centre_m": 8.43,
+        "ends_beyond_line_m": 6.39
+      },
+      "sample6": {
+        "passes_vehicle_line_s": 3.1,
+        "ahead_of_vehicle_centre_m": 7.32,
+        "ends_beyond_line_m": 7.42
+      },
+      "sample7": {
+        "passes_vehicle_line_s": 3.55,
+        "ahead_of_vehicle_centre_m": 8.25,
+        "ends_beyond_line_m": 6.43
+      }
+    }
+  }
 }

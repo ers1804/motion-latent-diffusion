@@ -44,47 +44,47 @@
     ]
   },
   {
-    "label": "nuScenes M005_1",
-    "hero": 2,
+    "label": "nuScenes 103_28",
+    "hero": 3,
     "pack": {
-      "folder": "08_correct_walk_nuscenes_M005_1",
+      "folder": "00_correct_cross_nuscenes_103_28",
       "mirror": false,
-      "hero": 2,
+      "hero": 3,
       "paths": [
-        11.99,
-        11.8,
-        11.97,
-        12.13,
-        11.94,
-        11.84,
-        10.96,
-        12.03
+        12.14,
+        10.46,
+        12.46,
+        11.1,
+        10.73,
+        12.29,
+        12.19,
+        11.43
       ],
-      "L": 153,
+      "L": 196,
       "hero_rule": "medoid of the 8 root paths (mean pointwise distance)"
     },
-    "elevated_camera_yaw": -106.0,
+    "elevated_camera_yaw": -154.10000610351562,
     "local_to_bev": [
       [
-        -0.9668611855789808,
-        0.25530265925134316
+        0.9140776947403731,
+        0.40553910782824026
       ],
       [
-        0.25530265925134316,
-        0.9668611855789808
+        0.4055391078282403,
+        -0.9140776947403733
       ]
     ],
     "instants_s": [
       0,
       3,
       6,
-      7.6
+      9.7
     ],
     "frame_indices": [
       0,
       60,
       120,
-      152
+      194
     ]
   },
   {
