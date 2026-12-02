@@ -28,6 +28,10 @@ vehicle still starts at least 5 m away. Everything else in the report is seconda
 out. No distance, direction, subset or outcome is added after the pass, and it is not repeated.
 Validation gave -0.037 [-0.077, -0.008] at 10 m further and +0.072 [+0.043, +0.097] at 10 m closer
 (research/data/ego_distance_scene_val_report.txt).
+Added after the pass, the same day: the rule of the paper for two models asks for one sign in all nine pairs of
+seeds, and the braking edit is read that way (coupling_breakdown.Bootstrap.contrast). The pass was fixed with the
+three same-seed pairs, which share their noise. The report gives both, a star for the three and a plus for the
+nine, and the paper quotes the stricter nine.
 
 Usage:
   python research/src/eval_ade_fde.py --model <tag>_aw_d05 --cfg <yaml> --ckpt <ckpt> --guidance 15 \
@@ -145,9 +149,13 @@ def change(base, edit, key, rows, draws):
     boot = [mean_row[d].mean() for d in draws]
     lo, hi = np.percentile(boot, [2.5, 97.5])
     rule = (lo > 0 or hi < 0) and len({np.sign(x) for x in per_seed}) == 1
+    # the rule of the paper for two models: every edited seed against every unedited seed, nine pairs
+    pairs = [float(e[key][rows].mean() - b[key][rows].mean()) for e in edit for b in base]
+    nine = (lo > 0 or hi < 0) and len({np.sign(x) for x in pairs}) == 1
     return dict(base=float(np.mean([b[key][rows].mean() for b in base])),
                 edit=float(np.mean([e[key][rows].mean() for e in edit])),
-                change=float(np.mean(per_seed)), lo=float(lo), hi=float(hi), per_seed=per_seed, rule=bool(rule))
+                change=float(np.mean(per_seed)), lo=float(lo), hi=float(hi), per_seed=per_seed, rule=bool(rule),
+                pairs=pairs, rule_pairs=bool(nine))
 
 
 def scene_draws(paths, rows, n, seed=0):
@@ -161,7 +169,7 @@ def scene_draws(paths, rows, n, seed=0):
 
 
 def line(label, c, unit=""):
-    star = "*" if c["rule"] else " "
+    star = ("*" if c["rule"] else " ") + ("+" if c["rule_pairs"] else " ")
     return (f"    {label:34s} {c['base']:6.3f} -> {c['edit']:6.3f}{unit}  change {c['change']:+.3f}{star} "
             f"[{c['lo']:+.3f}, {c['hi']:+.3f}]  per seed {' '.join(f'{x:+.3f}' for x in c['per_seed'])}")
 
@@ -209,7 +217,8 @@ def main():
     print(f"vehicle to pedestrian at the window start: median {q[2]:.1f} m, 5% {q[0]:.1f}, 25% {q[1]:.1f}, 75% {q[3]:.1f}, "
           f"95% {q[4]:.1f}, 99% {q[5]:.1f}; closest over the window: median {np.median(closest[rows]):.1f} m")
     print(f"two samples of one condition that differ in the noise only lie {noise:.2f} m apart on average")
-    print("a star marks a change whose 95% scene-bootstrap interval excludes zero with all three seeds of one sign")
+    print("a star marks a change whose 95% scene-bootstrap interval excludes zero with all three seeds of one sign,")
+    print("a plus one where also every edited seed against every unedited seed has that sign (the nine pairs of the paper)")
 
     rec = [f"{lo:g} to {hi:g} m {100 * gt_stop[rows][(start[rows] >= lo) & (start[rows] < hi)].mean():.0f}%" for lo, hi in START_BINS]
     print(f"recorded pedestrians stop by start distance: {', '.join(rec)}")
@@ -263,6 +272,9 @@ def main():
             print(f"  {abs(metres_of(n)):g} m {'further' if metres_of(n) > 0 else 'closer'}: {c['base']:.3f} -> {c['edit']:.3f}, "
                   f"change {c['change']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}], per seed "
                   f"{' '.join(f'{x:+.3f}' for x in c['per_seed'])}, rule {'met' if c['rule'] else 'not met'}")
+            agree = sum(np.sign(x) == np.sign(c["change"]) for x in c["pairs"])
+            print(f"    with the nine seed pairs of the paper: {agree} of {len(c['pairs'])} pairs have that sign, "
+                  f"rule {'met' if c['rule_pairs'] else 'not met'}")
     if args.out:
         json.dump(report, open(args.out, "w"), indent=1)
         print("\nsaved", args.out)

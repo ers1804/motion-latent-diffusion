@@ -108,6 +108,12 @@ def test_change():
     assert np.isclose(up["edit"] - up["base"], up["change"])
     mixed = [more[0], base[1], dict(stop=base[2]["stop"] & (rng.random((n, 5)) < 0.5))]
     assert not change(base, mixed, "stop", rows, draws)["rule"]  # the seeds disagree in sign
+    assert up["rule_pairs"] and len(up["pairs"]) == 9 and not same["rule_pairs"]
+    # every seed gains a little, but less than the seeds differ from each other: three pairs agree, nine do not
+    apart = [dict(stop=np.full((n, 5), level)) for level in (0.1, 0.3, 0.5)]
+    slight = [dict(stop=a["stop"] + 0.05) for a in apart]
+    gain = change(apart, slight, "stop", rows, draws)
+    assert gain["rule"] and not gain["rule_pairs"] and min(gain["pairs"]) < 0 < max(gain["pairs"])
     part, _ = scene_draws(paths, rows[:30], 50)
     assert all(set(d) <= set(range(30)) for d in part)
     # a subset is addressed by the row numbers of the dump: what lies outside it must not enter
