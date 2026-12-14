@@ -1,0 +1,14 @@
+# Parameter counts of EgoPed, read 2026-12-10 from the state dict of rs1_pooled_s1234, epoch 1399
+# (NAS methods/diffusion_gen/qualitatives/egoped_scene_test_2026-11-06/model/rs1_pooled_s1234_epoch1399.ckpt).
+# Millions of entries per module of the state dict. The ego encoder's sinusoidal position table is a buffer
+# (PositionalEncoding, 5000 x 256 = 1.280 M) and is not a parameter. The position embeddings of the denoiser and the
+# VAE are learned (configs/modules/denoiser.yaml, motion_vae.yaml) and are counted.
+module                     state dict   parameters
+denoiser                       8.021        8.021
+ego encoder                    4.572        3.292
+motion VAE                    18.034       18.034
+  of which encoder             7.634 (+0.128 position embedding)
+  of which decoder            10.007 (+0.128 position embedding)
+# Used at sampling: ego encoder, denoiser (50 DDIM steps, two passes per step with guidance), VAE decoder.
+# The t2m_* entries of the checkpoint are the HumanML3D evaluators and are not part of the model.
+# The Full sequence variant has no pooling head; its denoiser is the same.

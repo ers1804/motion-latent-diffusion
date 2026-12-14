@@ -1,0 +1,18 @@
+# Test FID, Diversity and MultiModality at guidance 1 (scene_test, 3 replications, HumanML3D evaluator), read
+# 2026-12-10 from helma results/mld/eval_test_<run>_ep<epoch>_cfg<w>/metrics_*.json. The files were written by the
+# test pass at the secondary setting of 2026-11-18 (jobs 1379407 to 1379412, slurm/resplit/eval.sh), nothing was
+# run again. Paper names: pooled = EgoPed, egoped = Full sequence. The cfg15 rows of pooled reproduce Table II.
+# run                               w      FID   Diversity   gt_Diversity        MM
+rs1_pooled_s1234_ep1399             1    6.110       5.712          5.402     4.915
+rs1_pooled_s2345_ep4299             1    7.095       5.314          5.402     4.394
+rs1_pooled_s3456_ep2799             1    5.974       5.814          5.402     4.738
+rs1_egoped_s1234_ep1799             1    6.388       5.861          5.259     5.026
+rs1_egoped_s2345_ep2699             1    5.484       5.793          5.259     4.885
+rs1_egoped_s3456_ep2399             1    6.759       5.680          5.259     4.641
+rs1_pooled_s1234_ep1399            15    6.256       5.412          5.402     2.632
+rs1_pooled_s2345_ep4299            15    5.397       5.587          5.402     3.299
+rs1_pooled_s3456_ep2799            15    5.364       5.906          5.402     3.367
+# seed means, with the range of FID over seeds
+rs1_pooled                          1    6.393       5.613          5.402     4.682   FID range [5.97, 7.10]
+rs1_egoped                          1    6.210       5.778          5.259     4.851   FID range [5.48, 6.76]
+rs1_pooled                         15    5.672       5.635          5.402     3.099   FID range [5.36, 6.26]

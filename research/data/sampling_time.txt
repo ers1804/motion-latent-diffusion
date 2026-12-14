@@ -1,0 +1,25 @@
+# Sampling time of the diffusion models, vehicle trajectory in and 3D joints out (research/src/time_sampling.py,
+# commit cb24d5b). Job 1596050 on Helma (slurm/resplit/time_sampling.sh), 2026-12-10, one NVIDIA H100, node h12-01,
+# torch 2.8.0+cu126. Lines below are the job log as printed.
+# One timed call runs the ego encoder, 50 DDIM steps (with classifier-free guidance at scale 15, without at scale 1),
+# the VAE decoder and the conversion to joints. The joints stay on the GPU. Five warm-up calls are not counted, and
+# the median is over 30 calls with the device synchronized around each.
+# Batch 1 is the latency of one motion. "ms per motion" at batch 32 is throughput, not the time to sample one motion.
+# The windows are full-length validation windows (196 frames, 9.8 s). The test partition was not read.
+# File naming: pooled = EgoPed, egoped = Full sequence.
+
+model=rs1_pooled_s1234_ep1399 device=NVIDIA H100 torch=2.8.0+cu126
+window: 196 frames (9.8 s at 20 Hz), 50 denoising steps, 5 warm-up calls, 30 timed calls, joints stay on the device
+guidance  batch  median ms  5%..95% ms       ms per motion (batch 1: latency, else throughput)
+      15      1      162.5    161.8..164.7       162.46
+      15     32      225.1    224.6..226.0         7.03
+       1      1      155.4    154.9..156.1       155.43
+       1     32      198.8    198.4..199.3         6.21
+model=rs1_egoped_s1234_ep1799 device=NVIDIA H100 torch=2.8.0+cu126
+window: 196 frames (9.8 s at 20 Hz), 50 denoising steps, 5 warm-up calls, 30 timed calls, joints stay on the device
+guidance  batch  median ms  5%..95% ms       ms per motion (batch 1: latency, else throughput)
+      15      1      176.9    176.2..178.3       176.86
+      15     32      559.4    556.9..561.9        17.48
+
+# For the paper (Section V): EgoPed at its guidance scale 15 samples one 9.8 s motion in 0.16 s (162.5 ms),
+# and 32 motions in 0.23 s (7.0 ms per motion). Full sequence: 0.18 s and 17.5 ms per motion.

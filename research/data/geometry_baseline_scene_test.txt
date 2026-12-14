@@ -1,0 +1,30 @@
+split=scene_test N=1182 scenes=91 stopping rate=0.240; seeds: EgoPed 3, Full-seq 3, prior 3
+fit on the training partition: 9038 windows, stopping rate 0.239, vehicle hardly moves 17.7%, distance quartiles 8.2 / 11.5 / 15.9 m, windows without a vehicle position left out: 0
+this partition (scene_test): 1182 windows, stopping rate 0.240, vehicle hardly moves 20.6%, distance quartiles 7.8 / 10.7 / 15.8 m; stop labels that differ from the dumps: 0
+baseline selected on validation: table (validation Brier logistic 0.1585, table 0.1573)
+model A, window frame: logit p = -0.510 +2.274 angle/90 +1.055 [hardly moves] -0.616 log(1 + distance)
+* = 95% scene-bootstrap interval excludes 0 and all seed pairs agree in sign
+
+   predictor of stopping                              ECS    AUC   Brier  stop rate
+   EgoPed samples (mean of seeds)                  +0.308  0.698   0.180      0.205
+   Full-seq samples (mean of seeds)                +0.270  0.698   0.162      0.189
+   prior samples (mean of seeds)                   +0.023  0.533   0.177      0.220
+   A logistic, angle and distance                  +0.104  0.704   0.166      0.250
+   B table, angle and distance                     +0.140  0.723   0.160      0.252  <- baseline
+   A logistic, angle alone                         +0.085  0.695   0.170      0.246
+   A logistic, distance alone                      +0.015  0.591   0.180      0.241
+   A logistic, both, input frame                   +0.103  0.702   0.165      0.247
+   B table, both, input frame                      +0.134  0.724   0.161      0.251
+   constant training rate                          +0.000  0.500   0.183      0.239
+   Brier of the samples has the sampling noise of the K draws removed, as in the paper.
+
+Contrasts with the baseline (table), positive favors the model
+   EgoPed    ROC area -0.026 [-0.095, +0.044]   Brier -0.020 [-0.046, +0.003]
+   Full-seq  ROC area -0.026 [-0.093, +0.039]   Brier -0.002 [-0.023, +0.018]
+   prior     ROC area -0.190 [-0.279, -0.094]*   Brier -0.017 [-0.044, +0.010]
+
+ECS within the 24 cells of the table (distance classes at 8.2, 11.5, 15.9 m), weighted by cell size
+   EgoPed    +0.159 [+0.061, +0.242] (overall +0.308)
+   Full-seq  +0.157 [+0.070, +0.240] (overall +0.270)
+   prior     +0.031 [-0.007, +0.065] (overall +0.023)
+   EgoPed minus prior within the cells: +0.128 [+0.047, +0.207]*

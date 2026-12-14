@@ -79,7 +79,7 @@
 \pagestyle{empty}
 
 \begin{abstract}
-Simulation testing of automated vehicles needs pedestrians whose full-body motion depends on the vehicle, yet motion generators condition on text, waypoints, goals or static scenes. We present \method, a latent diffusion model that generates 3D full-body pedestrian motion from the ego vehicle's trajectory, encoded by a pretrained, frozen encoder into one token. We use 5{,}668 paired sequences from nuScenes, Waymo and staged recordings, mirrored and split by scene. \method lowers the root trajectory error of a trained unconditional prior from 3.03 to 2.43\,m and raises our Ego-Coupling Score from 0.02 to 0.31. The score is how much more often generated pedestrians stop if the recorded one stops than if it walks. A deterministic regressor errs less (1.97\,m) but barely couples (0.08). The Fréchet distance is blind to this coupling, as it ranks an ego-blind prior first and favors two designs that raise mean trajectory error. We thus propose per-condition trajectory error and our score, with scene-clustered statistics across seeds. The coupling is observational, resting mostly on standing pedestrians and partly on scene geometry, and the body labels are a lightly articulated template.
+Simulation testing of automated vehicles needs pedestrians whose full-body motion depends on the vehicle, yet motion generators condition on text, waypoints, goals or static scenes. We present \method, a latent diffusion model that generates 3D full-body pedestrian motion from the ego vehicle's trajectory, encoded by a pretrained, frozen encoder into one token. On 5{,}668 paired sequences from nuScenes, Waymo and staged recordings, \method lowers the root trajectory error of a trained unconditional prior from 3.03 to 2.43\,m and raises our Ego-Coupling Score from 0.02 to 0.31. The score is how much more often generated pedestrians stop if the recorded one stops than if it walks. It falls to 0.00 when the vehicle of another scene is given. The coupling is observational, up to half of it is explained by path geometry, and the body labels are lightly articulated. Mean error alone rewards a deterministic regressor that rarely stops (1.97\,m, score 0.08), and the Fréchet distance cannot tell a model without vehicle input from the best conditional model. We propose per-condition trajectory error and our score, with scene-clustered statistics across seeds, and release code and models.
 \end{abstract}
 
 % RA-L wants the keywords beneath the abstract; the first two come from the RA-L list.
@@ -95,7 +95,7 @@ Generating realistic pedestrian body motion is a core capability for automated-v
 Simulation pipelines need diverse, plausible pedestrian behavior to stress-test perception and planning, especially in the long tail of close-range encounters that are unsafe or impractical to collect on the road.
 That behavior is coupled to the vehicle, whose speed, path and proximity influence whether a pedestrian crosses, waits, accelerates or turns~\cite{camara2021pedmodels2}, and benchmarks such as JAAD~\cite{rasouli2017jaad} and PIE~\cite{rasouli2019pie} annotate exactly that dependence.
 Prediction models, however, output a discrete event or a ground-plane path~\cite{alahi2016sociallstm,salzmann2020trajectron,gu2022mid}, not an articulated body.
-Mobile robots that share sidewalks with people face the same gap, as their simulators also need pedestrians that react to the robot.
+A generator driven by the vehicle's trajectory can populate closed-loop simulators and scenario-based tests with pedestrians that depend on the maneuver under test, and its articulated bodies serve camera and LiDAR simulation. Delivery and service robots that share sidewalks with people face the same gap.
 
 Full-body human motion synthesis has meanwhile advanced quickly through text-conditioned diffusion~\cite{chen2023mld,tevet2023mdm,zhang2022motiondiffuse,guo2024momask}.
 These generators are blind to the vehicle in a way a simulator cannot afford. A person crossing a street is generated the same whether a car approaches at 50\,km/h or stands still.
@@ -109,9 +109,9 @@ We therefore evaluate every model on per-condition root trajectory error and on 
 
 We make three contributions.
 \begin{enumerate}
-\item \textbf{Ego-conditioned body motion.} To our knowledge, \method is the first model to generate 3D pedestrian body motion directly from the ego-vehicle trajectory. It lowers the root trajectory error of a trained unconditional prior from 3.03 to 2.43\,m and raises the Ego-Coupling Score from 0.02 to 0.31, versus 1.97\,m and 0.08 for a deterministic regressor.
-\item \textbf{Conditioning-aware evaluation.} We propose per-condition trajectory error and the Ego-Coupling Score, with scene-clustered statistics across seeds, and show that FID cannot see the conditioning. An ego-blind prior has the best FID, and FID prefers two design choices that raise mean trajectory error.
-\item \textbf{Data and its limits.} We build 5{,}668 paired ego--pedestrian sequences, 11{,}336 with their mirrored copies, from nuScenes~\cite{caesar2020nuscenes}, Waymo~\cite{sun2020waymo} and staged recordings of our research vehicle, split by scene. A reference-free audit shows that the body poses are a canonical template sliding along the root path.
+\item \textbf{Ego-conditioned body motion.} To our knowledge, \method is the first model to generate 3D full-body pedestrian motion directly from the ego-vehicle trajectory. It lowers the root trajectory error of a trained unconditional prior from 3.03 to 2.43\,m and raises the Ego-Coupling Score from 0.02 to 0.31. With the vehicle of another scene as input, the score falls to 0.00.
+\item \textbf{Conditioning-aware evaluation.} We propose per-condition trajectory error and the Ego-Coupling Score, with scene-clustered statistics across seeds. They separate \method from a prior without vehicle input, whereas FID cannot tell such a prior from the best conditional model.
+\item \textbf{Data, code and models.} We build 5{,}668 paired ego--pedestrian sequences, 11{,}336 with their mirrored copies, from nuScenes~\cite{caesar2020nuscenes}, Waymo~\cite{sun2020waymo} and staged recordings of our research vehicle, split by scene. We release code, trained models and the nuScenes and staged parts of the data.
 \end{enumerate}
 
 %----------------------------------------------------------------------
@@ -125,15 +125,15 @@ Trajectory predictors treat pedestrians as points on the ground plane~\cite{rude
 
 \subsection{Human Motion Synthesis and Control}
 
-HumanML3D and its 263-dimensional motion representation~\cite{guo2022humanml3d}, which we adopt, made language the standard condition for 3D motion generation. Diffusion~\cite{ho2020ddpm,song2021ddim} with classifier-free guidance~\cite{ho2022cfg} now dominates. MDM~\cite{tevet2023mdm} and MotionDiffuse~\cite{zhang2022motiondiffuse} denoise raw motion, MLD~\cite{chen2023mld} denoises in the latent space of a motion VAE, following latent diffusion for images~\cite{rombach2022sd}, and token-based generators~\cite{guo2024momask} are an alternative. Spatial control~\cite{xie2024omnicontrol} constrains where the generated person's own body should be, while models conditioned on the scene~\cite{jiang2024trumans} or a partner~\cite{liang2024intergen} respond to static geometry or a second human. Our condition differs in kind. It is the trajectory of a different, independently moving agent that only shapes a distribution over plausible reactions. Frozen conditioning encoders are standard in image generation~\cite{rombach2022sd}, and we test whether freezing matters here.
+HumanML3D and its 263-dimensional motion representation~\cite{guo2022humanml3d}, which we adopt, made language the standard condition for 3D motion generation. Diffusion~\cite{ho2020ddpm,song2021ddim} with classifier-free guidance~\cite{ho2022cfg} now dominates. MDM~\cite{tevet2023mdm} and MotionDiffuse~\cite{zhang2022motiondiffuse} denoise raw motion, MLD~\cite{chen2023mld} denoises in the latent space of a motion VAE, following latent diffusion for images~\cite{rombach2022sd}, and token-based generators~\cite{guo2024momask} are an alternative. Spatial control~\cite{xie2024omnicontrol} constrains where the generated person's own body should be, while models conditioned on the scene~\cite{jiang2024trumans} or a partner~\cite{liang2024intergen} respond to static geometry or a second human. Our condition is the trajectory of a different, independently moving agent that only shapes a distribution over plausible reactions. Frozen conditioning encoders are standard in image generation~\cite{rombach2022sd}, and we test whether freezing matters here.
 
 \subsection{Pedestrian Motion Generation for Driving Scenes}
 
-Trace and Pace~\cite{rempe2023tracepace} combines a trajectory diffusion model, guided by waypoints, speed and social groups, with a physics-based humanoid controller. PedGen~\cite{liu2025pedgen} learns full-body pedestrian motion from noisily labeled web videos, with scene, goal and body shape as context. Neither is controlled by the trajectory of a vehicle. Concurrent work, ControlPed~\cite{liu2026controlped}, conditions a 2D pedestrian trajectory on surrounding vehicles and lifts it to body motion with a text-conditioned diffusion model, so the body sees the vehicle only through that trajectory and the prompt. Section~\ref{sec:pedgen} compares \method with PedGen.
+Trace and Pace~\cite{rempe2023tracepace} combines a trajectory diffusion model, guided by waypoints, speed and social groups, with a physics-based humanoid controller. PedGen~\cite{liu2025pedgen} learns full-body pedestrian motion from noisily labeled web videos, with scene, goal and body shape as context. Neither is controlled by the trajectory of a vehicle. Concurrent work, ControlPed~\cite{liu2026controlped}, conditions a 2D pedestrian trajectory on surrounding vehicles and lifts it to body motion with a text-conditioned diffusion model. Section~\ref{sec:main} compares \method with PedGen.
 
 \subsection{Evaluating Conditional Generative Models}
 
-Fréchet distances compare generated and real samples through the statistics of a pretrained feature extractor~\cite{heusel2017fid}, in this case a motion encoder~\cite{guo2022humanml3d}. Their known failure modes, such as estimator bias~\cite{chong2020unbiasedfid}, concern how faithfully they measure the \emph{marginal}. The problem we document is orthogonal. A score can measure the marginal well and say nothing about whether the condition was used.
+Fréchet distances compare generated and real samples through the statistics of a pretrained feature extractor~\cite{heusel2017fid}, in this case a motion encoder~\cite{guo2022humanml3d}. Their known failure modes, such as estimator bias~\cite{chong2020unbiasedfid}, concern how faithfully they measure the \emph{marginal}. We document an orthogonal problem, as a score can measure the marginal well and say nothing about whether the condition was used.
 
 %----------------------------------------------------------------------
 \section{METHOD}
@@ -142,26 +142,26 @@ Fréchet distances compare generated and real samples through the statistics of 
 
 \begin{figure*}[t]
   \centering
-  \resizebox{\linewidth}{!}{\input{figures/architecture.tex}}
-  \caption{The \method architecture has two parts. \textbf{(a) Ego-encoder pretraining.} The ego encoder (1) is trained so that its mean-pooled, projected output $\bar{\mathbf{c}}$ matches the mean-pooled posterior mean $\bar{\mathbf{z}}$ of the frozen motion VAE for the paired motion. \textbf{(b) Latent diffusion.} The ego encoder is \emph{frozen} and produces the single pooled token $\bar{\mathbf{c}}$. At every denoising step the $L{=}4$ noisy latent tokens $\mathbf{z}_t$, the timestep embedding and $\bar{\mathbf{c}}$ form one 6-token sequence for a self-attention transformer denoiser (2), whose first four output tokens predict the noise. The full-sequence variant skips the pooling and passes all 196 encoder tokens.}
+  \resizebox{0.93\linewidth}{!}{\input{figures/architecture.tex}}
+  \caption{\textbf{(a) Ego-encoder pretraining.} The ego encoder (1) is trained so that its mean-pooled, projected output $\bar{\mathbf{c}}$ matches the mean-pooled posterior mean $\bar{\mathbf{z}}$ of the frozen motion VAE for the paired motion. \textbf{(b) Latent diffusion.} The \emph{frozen} ego encoder produces the pooled token $\bar{\mathbf{c}}$. The $L{=}4$ noisy latent tokens $\mathbf{z}_t$, the timestep embedding and $\bar{\mathbf{c}}$ form one 6-token sequence for a self-attention denoiser (2), whose first four output tokens predict the noise. The full-sequence variant passes all 196 encoder tokens instead.}
   \label{fig:architecture}
 \end{figure*}
 
 \subsection{Problem Formulation}
 
-Given an ego-vehicle trajectory $\mathbf{e} \in \mathbb{R}^{T \times 2}$, the vehicle's ground-plane position over $T{=}196$ frames at 20\,fps relative to the pedestrian's first pose, we generate pedestrian body motion $\mathbf{x} \in \mathbb{R}^{T \times 263}$ in the HumanML3D representation~\cite{guo2022humanml3d}. It encodes root motion, joint positions, rotations and velocities, and foot contacts.
+Given an ego-vehicle trajectory $\mathbf{e} \in \mathbb{R}^{T \times 2}$, the vehicle's ground-plane position over $T{=}196$ frames at 20\,fps relative to the pedestrian's first pose, we generate pedestrian body motion $\mathbf{x} \in \mathbb{R}^{T \times 263}$ in the HumanML3D representation~\cite{guo2022humanml3d}.
 We model $p(\mathbf{x} \mid \mathbf{e})$ with a latent diffusion model (Fig.~\ref{fig:architecture}).
 
 \subsection{Motion VAE}
 
 We use the MLD VAE~\cite{chen2023mld}, a transformer encoder--decoder that compresses $T \times 263$ motion into $L{=}4$ latent tokens of 256 dimensions.
-We train it from scratch on the training partition of our data (Section~\ref{sec:data}) for 6{,}000 epochs, with features normalized by that partition's statistics, and keep it frozen afterward.
+We train it on our training partition (Section~\ref{sec:data}) for 6{,}000 epochs, with features normalized by that partition's statistics, and keep it frozen afterward.
 
 \subsection{Ego Encoder}
 \label{sec:egoencoder}
 
 A lightweight transformer encodes the ego trajectory. A linear projection from 2 to 256 dimensions, sinusoidal positional encoding and four encoder layers with four heads give $\mathbf{c} \in \mathbb{R}^{196 \times 256}$.
-\method mean-pools $\mathbf{c}$ over time and applies a two-layer projection head, giving one conditioning token $\bar{\mathbf{c}} \in \mathbb{R}^{256}$, analogous to a pooled text embedding.
+\method mean-pools $\mathbf{c}$ over time and applies a two-layer projection head, giving one conditioning token $\bar{\mathbf{c}} \in \mathbb{R}^{256}$.
 
 \paragraph{Pretraining.}
 Before diffusion training, the encoder is trained to regress the paired motion's latent. With $\bar{\mathbf{z}}$ the mean-pooled VAE posterior mean, the loss is
@@ -169,7 +169,7 @@ Before diffusion training, the encoder is trained to regress the paired motion's
   \mathcal{L}_{\mathrm{pre}} = \|\bar{\mathbf{c}} - \bar{\mathbf{z}}\|^2 + \lambda\bigl(1 - \cos(\bar{\mathbf{c}}, \bar{\mathbf{z}})\bigr), \quad \lambda = 0.1 .
 \end{equation}
 The encoder is then \emph{frozen} during diffusion training.
-Section~\ref{sec:design} tests both choices, together with a full-sequence variant that skips the pooling and lets the denoiser attend to all 196 tokens.
+Section~\ref{sec:design} tests both choices and a full-sequence variant that lets the denoiser attend to all 196 tokens.
 
 \subsection{Denoiser and Guidance}
 
@@ -198,7 +198,7 @@ For every annotated pedestrian in all three sources we estimate SMPL~\cite{SMPL:
 The poses are converted to the 263-dimensional HumanML3D representation~\cite{guo2022humanml3d}, which retargets every sequence onto one canonical skeleton, so body shape is not represented.
 One pipeline resamples body motion and ego odometry to 20\,fps and expresses both in a pedestrian-centric frame, translated and yaw-normalized to the pedestrian's first pose.
 Every sequence is also stored mirrored left to right.
-Sequences over 196 frames are windowed (about 40\%) and shorter ones are padded and masked. A window (43\% of test conditions) keeps the frame of its track's first pose, which lies a median 1.7\,m from the pedestrian's position at the window start. Retraining all conditional models with the vehicle in the window's own frame improved none on trajectory error or ECS on validation (\method 2.27 to 2.41\,m and 0.36 to 0.33). Tracks shorter than 2\,s are replaced by the neighboring sample, so the 1{,}182 test rows we score hold 1{,}146 distinct conditions. Dropping the repeats changes no per-condition number by over 0.02.
+Sequences over 196 frames are windowed (about 40\%) and shorter ones are padded and masked. A window keeps the frame of its track's first pose (43\% of test conditions, a median 1.7\,m from the window start). Retraining with the window's own frame improved no conditional model on validation. Tracks shorter than 2\,s are replaced by the neighboring sample, so the 1{,}182 scored test rows hold 1{,}146 distinct conditions, and dropping the repeats changes no per-condition number by over 0.02.
 
 \subsection{Scene-Level Split}
 
@@ -209,7 +209,7 @@ The staged scenes contribute only six sequences to each held-out partition, so h
 
 \begin{table}[t]
   \centering
-  \caption{Counts include mirrored copies (5{,}668 recorded sequences, each mirrored once) and leave out tracks under 2\,{\upshape s}, one of them staged. Each sequence pairs an ego trajectory ($196\times2$) with pedestrian body motion ($196\times263$). Partitions share no scene.}
+  \caption{Counts include mirrored copies (5{,}668 recorded sequences, each mirrored once) and leave out tracks under 2\,{\upshape s}, one of them staged. Partitions share no scene.}
   \label{tab:dataset}
   \vspace{4pt}
   \small
@@ -229,7 +229,7 @@ The staged scenes contribute only six sequences to each held-out partition, so h
 \end{table}
 
 \paragraph{Interaction-aware data recipe (IA).}
-On the data side we test a recipe that concentrates training on interactions. Each sequence gets an interaction score $s = s_{\text{travel}}\, s_{\text{prox}}\, s_{\text{bearing}}$ from the pedestrian's path length, the fraction of frames within 5\,m of the vehicle and the swept relative bearing ($1 + \sum_t|\Delta\phi_t|/180^\circ$). IA samples training sequences with probability proportional to $s$ (floored at 0.01) and centers the 196-frame window on the closest approach, with $\pm$25\% jitter. Without IA, sequences are drawn uniformly and windows at random. Evaluation always uses one fixed window per sequence, identical for every model.
+This recipe concentrates training on interactions. Each sequence gets an interaction score $s = s_{\text{travel}}\, s_{\text{prox}}\, s_{\text{bearing}}$ from the pedestrian's path length, the fraction of frames within 5\,m of the vehicle and the swept relative bearing ($1 + \sum_t|\Delta\phi_t|/180^\circ$). IA samples training sequences with probability proportional to $s$ (floored at 0.01) and centers the 196-frame window on the closest approach, with $\pm$25\% jitter. Without IA, sequences are drawn uniformly and windows at random. Evaluation always uses one fixed window per sequence, identical for every model.
 
 \subsection{Pose-Label Audit}
 \label{sec:posequality}
@@ -240,7 +240,7 @@ Second, \textbf{the feet do not plant}. During locomotion one foot should be sta
 Third, \textbf{articulation is damped}. Against HumanML3D's mocap statistics, root translation varies more (1.29$\times$) but root-relative joint positions, root height and turning far less (0.44$\times$, 0.26$\times$, 0.37$\times$). Part of that gap is content, since our data shows only roadside motion.
 A pilot that re-solves the legs against the root removes the sliding (skate 0.15), so relabeling is viable future work.
 
-The consequence for evaluation is direct. The body is a lightly articulated canonical template sliding along the root path, so our conditioning evidence (trajectory error and stopping decisions) is computed from the root. The root follows the annotated boxes, which are human labels in nuScenes and Waymo and automatic labels in the staged scenes. The labels hold no head yaw, and head rotation in the raw pose fits resembles a bias of the vehicle-mounted cameras rather than attention, so we make no claim about orientation. FID scores the body against this damped target and is a within-benchmark comparison only.
+Our conditioning evidence (trajectory error and stopping decisions) is therefore computed from the root, which follows the annotated boxes. These are human labels in nuScenes and Waymo and automatic labels in the staged scenes. The labels hold no head yaw, and head rotation in the raw pose fits resembles a bias of the vehicle-mounted cameras rather than attention, so we make no claim about orientation. FID scores the body against this damped target and is a within-benchmark comparison only.
 
 %----------------------------------------------------------------------
 \section{EVALUATION PROTOCOL}
@@ -251,15 +251,15 @@ The consequence for evaluation is direct. The body is a lightly articulated cano
 FID, Diversity and MultiModality (MM) follow the HumanML3D protocol~\cite{guo2022humanml3d}, with its pretrained motion encoders as feature extractors. Diversity is the mean pairwise distance across generated samples (closer to the ground truth's 5.3 is better), and MM the mean pairwise distance among 10 samples of one condition. Each is the mean of three generation passes. We do not report R-Precision, which retrieves with each model's own ego encoder and is not comparable across encoders.
 
 \paragraph{Per-condition metrics.}
-For each test condition we draw $K{=}5$ samples, take the root ground-plane path and compare it with the recording over the true sequence length. Average and final displacement errors (ADE, FDE) are sample means, and minADE and minFDE are the best of five. Mean ADE rewards samples that concentrate on the likely outcome and min-of-$K$ rewards coverage, so we read both. The energy score~\cite{gneiting2007strictly}, the samples' mean distance to the recording minus half their mean pairwise distance, is a proper score that rewards both (lower is better). We added this score, a retrieval baseline and a second guidance scale after the test pass, fixing each before scoring it on test.
+For each test condition we draw $K{=}5$ samples, take the root ground-plane path and compare it with the recording over the true sequence length. Average and final displacement errors (ADE, FDE) are sample means, and minADE and minFDE are the best of five. Mean ADE rewards samples that concentrate on the likely outcome and min-of-$K$ rewards coverage, so we read both. The energy score~\cite{gneiting2007strictly}, the samples' mean distance to the recording minus half their mean pairwise distance, is a proper score that rewards both (lower is better). We added this score, the retrieval and geometry baselines and a second guidance scale after the test pass, fixing each before scoring it on test.
 
 \paragraph{Ego-Coupling Score.}
 \label{sec:behavior}
 A pedestrian \emph{stops} if the root speed stays below 0.2\,m/s for at least 1\,s. For condition $\mathbf{e}$, $\hat{p}(\mathrm{stop}\mid\mathbf{e})$ is the fraction of the $K$ samples that stop. ECS is the mean of $\hat{p}$ over conditions whose recorded pedestrian stops minus its mean over conditions whose pedestrian walks. It is 0 for a model that ignores the vehicle and 1 for perfect coupling. A predictor that stops too often can also score high, so we always report the Brier score of $\hat{p}$ against the recorded label with it. From Brier we subtract the sampling noise of the $K$ draws, $\hat{p}(1-\hat{p})/(K-1)$ per condition, which otherwise penalizes a model for spreading its samples. We adopted this correction after the test pass (uncorrected, \method scores 0.191 and the prior 0.211). Stopping occurs in 24\% of test conditions. Crossing the vehicle's path occurs in 0.5\%, which is too rare to score.
 
 \paragraph{Seeds, statistics and selection.}
-The four main models, the two encoder ablations and the two priors have three seeds each and the trainable full-sequence run has one. Each seed trains for 5{,}000 epochs (AdamW, learning rate 10$^{-4}$, batch size 128). Its checkpoint is the one with the lowest validation FID among 50 saved every 100 epochs, and each model's guidance scale $w$ is the one in $\{5, 10, 15\}$ with the lowest validation FID averaged over its seeds. The priors are the full-sequence variant, trained and validated with the ego always zeroed.
-Contrasts average a model's seeds and resample scenes (2{,}000 scene-clustered bootstrap draws), because pedestrians of one scene are not independent. Before using the test partition we fixed one rule. A model beats another only if the 95\% interval excludes zero \emph{and} all seed pairs agree in sign, nine between two three-seed models and three against a single run. The primary contrast is \method against \fullseq on mean ADE.
+The four main models, the two encoder ablations and the two priors have three seeds each and the trainable full-sequence run has one. Each seed trains for 5{,}000 epochs (AdamW, learning rate 10$^{-4}$, batch size 128). Its checkpoint is the one with the lowest validation FID among 50 saved every 100 epochs, and each model's guidance scale $w$ is the one in $\{5, 10, 15\}$ with the lowest validation FID averaged over its seeds. The priors are the full-sequence variant, trained and validated with the ego always zeroed. The denoiser has 8.0 million parameters, the ego encoder 3.3 million and the VAE 18.0 million. On one NVIDIA H100 GPU, the VAE trains in 49 hours, the encoder in 3 hours and each diffusion seed in 46 hours, and sampling one 9.8\,s motion takes 0.16\,s.
+A contrast is the difference between two models in one metric. It averages each model's seeds and resamples scenes (2{,}000 scene-clustered bootstrap draws), because pedestrians of one scene are not independent. Before using the test partition we fixed one rule. A model beats another only if the 95\% interval excludes zero \emph{and} all seed pairs agree in sign, nine between two three-seed models and three against a single run. The primary contrast is \method against \fullseq on mean ADE.
 
 %----------------------------------------------------------------------
 \section{RESULTS}
@@ -268,48 +268,54 @@ Contrasts average a model's seeds and resample scenes (2{,}000 scene-clustered b
 
 \begin{table*}[t]
   \centering
-  \caption{Test results (1{,}182 scored rows, 91 scenes) are three-seed means with seed ranges in brackets. FID, Diversity and MM use the HumanML3D evaluator, and ADE to Brier are per-condition metrics from $K{=}5$ samples. The main models (rows 1--4) use guidance 15, 15, 5 and 10, and bold marks their best per column except Diversity and MM. Ground-truth Diversity is about 5.3.}
+  \caption{Test results (1{,}182 scored rows, 91 scenes) are three-seed means with seed ranges in brackets. ADE to Brier are per-condition metrics from $K{=}5$ samples. The guidance scale $w$ of rows 1--5 has the lowest validation FID in $\{5, 10, 15\}$, and row 6 samples without guidance. Bold marks the best of the main models (rows 1--4) per column except Diversity and MM.}
   \label{tab:main}
   \vspace{4pt}
-  \small
-  \setlength{\tabcolsep}{2.4pt}
-  \begin{tabular}{lccc|cccccc}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lc|ccc|ccccc}
     \toprule
-    Model & FID $\downarrow$ & Div. & MM & ADE $\downarrow$ & FDE $\downarrow$ & minADE $\downarrow$ & minFDE $\downarrow$ & ECS $\uparrow$ & Brier $\downarrow$ \\
+    Model & $w$ & FID $\downarrow$ & Div. & MM & ADE $\downarrow$ & minADE $\downarrow$ & Energy $\downarrow$ & ECS $\uparrow$ & Brier $\downarrow$ \\
     \midrule
-    \method & 5.67\ci{5.36}{6.26} & 5.63 & 3.10 & \textbf{2.43}\ci{2.38}{2.48} & \textbf{5.11} & 1.65\ci{1.59}{1.74} & 3.40 & \textbf{0.31}\ci{0.29}{0.34} & 0.180 \\
-    \fullseq & 4.16\ci{2.96}{4.91} & 5.78 & 3.92 & 2.69\ci{2.52}{2.98} & 5.67 & \textbf{1.54}\ci{1.49}{1.57} & \textbf{3.18} & 0.27\ci{0.24}{0.29} & \textbf{0.162} \\
-    \method+IA & 4.84\ci{4.69}{5.04} & 5.83 & 3.22 & 2.93\ci{2.86}{3.03} & 6.23 & 2.04\ci{1.98}{2.13} & 4.29 & 0.21\ci{0.18}{0.25} & 0.186 \\
-    \fullseq+IA & \textbf{3.24}\ci{2.73}{4.14} & 5.89 & 3.21 & 3.01\ci{2.82}{3.14} & 6.50 & 2.07\ci{1.72}{2.31} & 4.42 & 0.10\ci{0.06}{0.12} & 0.202 \\
-    \fullseq, trainable (1 seed) & 6.54 & 5.32 & 4.66 & 2.67 & 5.55 & 1.39 & 2.79 & 0.04 & 0.195 \\
+    \method & 15 & 5.67\ci{5.36}{6.26} & 5.63 & 3.10 & \textbf{2.43}\ci{2.38}{2.48} & 1.65\ci{1.59}{1.74} & 1.77 & \textbf{0.31}\ci{0.29}{0.34} & 0.180 \\
+    \fullseq & 15 & 4.16\ci{2.96}{4.91} & 5.78 & 3.92 & 2.69\ci{2.52}{2.98} & \textbf{1.54}\ci{1.49}{1.57} & \textbf{1.67} & 0.27\ci{0.24}{0.29} & \textbf{0.162} \\
+    \method+IA & 5 & 4.84\ci{4.69}{5.04} & 5.83 & 3.22 & 2.93\ci{2.86}{3.03} & 2.04\ci{1.98}{2.13} & 2.20 & 0.21\ci{0.18}{0.25} & 0.186 \\
+    \fullseq+IA & 10 & \textbf{3.24}\ci{2.73}{4.14} & 5.89 & 3.21 & 3.01\ci{2.82}{3.14} & 2.07\ci{1.72}{2.31} & 2.22 & 0.10\ci{0.06}{0.12} & 0.202 \\
+    \fullseq, trainable (1 seed) & 5 & 6.54 & 5.32 & 4.66 & 2.67 & 1.39 & 1.52 & 0.04 & 0.195 \\
+    \method, no guidance & 1 & 6.39\ci{5.97}{7.10} & 5.61 & 4.68 & 2.64\ci{2.54}{2.70} & 1.26\ci{1.25}{1.26} & 1.40 & 0.18\ci{0.17}{0.19} & 0.155 \\
     \midrule
-    Trained prior (no ego) & 4.64\ci{4.56}{4.69} & 5.76 & 5.18 & 3.03\ci{2.97}{3.11} & 6.21 & 1.30\ci{1.28}{1.33} & 2.64 & 0.02\ci{0.02}{0.03} & 0.177 \\
-    Trained prior+IA & 2.88\ci{2.51}{3.29} & 5.53 & 4.81 & 3.00\ci{2.99}{3.02} & 6.31 & 1.52\ci{1.51}{1.54} & 3.07 & 0.01\ci{0.01}{0.01} & 0.205 \\
+    Trained prior (no ego) & -- & 4.64\ci{4.56}{4.69} & 5.76 & 5.18 & 3.03\ci{2.97}{3.11} & 1.30\ci{1.28}{1.33} & 1.51 & 0.02\ci{0.02}{0.03} & 0.177 \\
+    Trained prior+IA & -- & 2.88\ci{2.51}{3.29} & 5.53 & 4.81 & 3.00\ci{2.99}{3.02} & 1.52\ci{1.51}{1.54} & 1.56 & 0.01\ci{0.01}{0.01} & 0.205 \\
     \midrule
-    Deterministic regressor & 36.0\ci{35.6}{36.4} & 2.89 & 0.00 & 1.97\ci{1.95}{1.99} & 4.11 & 1.97\ci{1.95}{1.99} & 4.11 & 0.08\ci{0.03}{0.11} & 0.224 \\
+    Deterministic regressor & -- & 36.0\ci{35.6}{36.4} & 2.89 & 0.00 & 1.97\ci{1.95}{1.99} & 1.97\ci{1.95}{1.99} & 1.97 & 0.08\ci{0.03}{0.11} & 0.224 \\
+    Retrieval, five nearest & -- & -- & -- & -- & 2.77 & 1.25 & 1.45 & 0.16 & 0.153 \\
     \bottomrule
   \end{tabular}
 \end{table*}
 
 \begin{table*}[t]
   \centering
-  \caption{Contrasts on the test partition are differences of unrounded seed means, signed so that positive favors the first model (lower ADE and {\upshape minADE}, higher ECS), with 95\% scene-bootstrap intervals. An asterisk marks contrasts that meet the rule fixed before the test pass (interval excludes zero, all seed pairs agree in sign).}
+  \caption{Contrasts on the test partition are differences of unrounded seed means, signed so that positive favors the first model (lower ADE, {\upshape minADE} and energy score, higher ECS), with 95\% scene-bootstrap intervals. An asterisk marks contrasts that meet our rule (interval excludes zero, all seed pairs agree in sign). The energy column and the last three rows were added later.}
   \label{tab:contrasts}
   \vspace{4pt}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{8pt}
-  \begin{tabular}{lccc}
+  \begin{tabular}{lcccc}
     \toprule
-    Contrast & ADE (m) & minADE (m) & ECS \\
+    Contrast & ADE (m) & minADE (m) & ECS & Energy \\
     \midrule
-    \method vs.\ \fullseq & $+$0.26$^\ast$\ci{0.17}{0.33} & $-$0.11$^\ast$\ci{$-$0.18}{$-$0.05} & $+$0.04\ci{0.00}{0.08} \\
-    \method+IA vs.\ \fullseq+IA & $+$0.08\ci{$-$0.04}{0.20} & $+$0.03\ci{$-$0.08}{0.15} & $+$0.11$^\ast$\ci{0.05}{0.18} \\
-    \method vs.\ \method+IA & $+$0.50$^\ast$\ci{0.30}{0.70} & $+$0.39$^\ast$\ci{0.20}{0.57} & $+$0.09$^\ast$\ci{0.02}{0.16} \\
-    \fullseq vs.\ \fullseq+IA & $+$0.31\ci{0.11}{0.55} & $+$0.53$^\ast$\ci{0.34}{0.74} & $+$0.17$^\ast$\ci{0.09}{0.25} \\
-    \method vs.\ prior & $+$0.59$^\ast$\ci{0.42}{0.77} & $-$0.34$^\ast$\ci{$-$0.46}{$-$0.23} & $+$0.29$^\ast$\ci{0.18}{0.38} \\
-    \fullseq vs.\ prior & $+$0.34\ci{0.14}{0.54} & $-$0.23$^\ast$\ci{$-$0.34}{$-$0.13} & $+$0.25$^\ast$\ci{0.15}{0.34} \\
-    \method+IA vs.\ prior+IA & $+$0.07\ci{$-$0.23}{0.35} & $-$0.52$^\ast$\ci{$-$0.77}{$-$0.27} & $+$0.21$^\ast$\ci{0.13}{0.30} \\
-    \fullseq+IA vs.\ prior+IA & $-$0.00\ci{$-$0.29}{0.26} & $-$0.55$^\ast$\ci{$-$0.80}{$-$0.32} & $+$0.09$^\ast$\ci{0.04}{0.15} \\
+    \method vs.\ \fullseq & $+$0.26$^\ast$\ci{0.17}{0.33} & $-$0.11$^\ast$\ci{$-$0.18}{$-$0.05} & $+$0.04\ci{$-$0.00}{0.08} & $-$0.09\ci{$-$0.16}{$-$0.03} \\
+    \method+IA vs.\ \fullseq+IA & $+$0.08\ci{$-$0.03}{0.20} & $+$0.03\ci{$-$0.08}{0.15} & $+$0.11$^\ast$\ci{0.05}{0.18} & $+$0.02\ci{$-$0.10}{0.14} \\
+    \method vs.\ \method+IA & $+$0.50$^\ast$\ci{0.30}{0.70} & $+$0.39$^\ast$\ci{0.20}{0.57} & $+$0.09$^\ast$\ci{0.02}{0.16} & $+$0.43$^\ast$\ci{0.24}{0.63} \\
+    \fullseq vs.\ \fullseq+IA & $+$0.31\ci{0.11}{0.55} & $+$0.53$^\ast$\ci{0.34}{0.74} & $+$0.17$^\ast$\ci{0.09}{0.25} & $+$0.54$^\ast$\ci{0.33}{0.77} \\
+    \method vs.\ prior & $+$0.59$^\ast$\ci{0.42}{0.77} & $-$0.34$^\ast$\ci{$-$0.46}{$-$0.23} & $+$0.29$^\ast$\ci{0.18}{0.38} & $-$0.25$^\ast$\ci{$-$0.40}{$-$0.11} \\
+    \fullseq vs.\ prior & $+$0.34\ci{0.14}{0.54} & $-$0.23$^\ast$\ci{$-$0.34}{$-$0.13} & $+$0.25$^\ast$\ci{0.15}{0.34} & $-$0.16$^\ast$\ci{$-$0.30}{$-$0.01} \\
+    \method+IA vs.\ prior+IA & $+$0.07\ci{$-$0.23}{0.35} & $-$0.52$^\ast$\ci{$-$0.77}{$-$0.27} & $+$0.21$^\ast$\ci{0.13}{0.30} & $-$0.64$^\ast$\ci{$-$0.93}{$-$0.36} \\
+    \fullseq+IA vs.\ prior+IA & $-$0.00\ci{$-$0.29}{0.26} & $-$0.55$^\ast$\ci{$-$0.80}{$-$0.32} & $+$0.09$^\ast$\ci{0.04}{0.15} & $-$0.65$^\ast$\ci{$-$0.92}{$-$0.41} \\
+    \midrule
+    \method vs.\ retrieval & $+$0.34$^\ast$\ci{0.20}{0.48} & $-$0.40$^\ast$\ci{$-$0.53}{$-$0.28} & $+$0.15$^\ast$\ci{0.06}{0.22} & $-$0.32$^\ast$\ci{$-$0.43}{$-$0.21} \\
+    \method, $w{=}1$ vs.\ prior & $+$0.39$^\ast$\ci{0.24}{0.53} & $+$0.05\ci{$-$0.02}{0.11} & $+$0.16$^\ast$\ci{0.09}{0.22} & $+$0.11\ci{$-$0.01}{0.23} \\
+    \method, $w{=}1$ vs.\ retrieval & $+$0.13$^\ast$\ci{0.02}{0.24} & $-$0.01\ci{$-$0.08}{0.06} & $+$0.02\ci{$-$0.03}{0.08} & $+$0.05\ci{$-$0.03}{0.13} \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -317,26 +323,28 @@ Contrasts average a model's seeds and resample scenes (2{,}000 scene-clustered b
 \subsection{\method Uses the Vehicle}
 \label{sec:main}
 
-Table~\ref{tab:main} gives the test results and Table~\ref{tab:contrasts} the contrasts.
-Against a prior trained on the same data without ego input, \method lowers mean ADE by 0.59\,m before rounding (3.03 to 2.43\,m) and FDE by 1.10\,m, and raises ECS from 0.02 to 0.31. Every seed pair agrees.
+Table~\ref{tab:main} gives the test results and Table~\ref{tab:contrasts} the contrasts between models.
+Against a prior trained on the same data without ego input, \method lowers mean ADE from 3.03 to 2.43\,m and raises ECS from 0.02 to 0.31. Every seed pair agrees.
 The prior is better on minADE because it spreads its samples widely, so minADE alone is no test of conditioning.
 Coupling holds on validation (ECS 0.36 versus 0.03) and on both large sources (test ECS 0.32 on nuScenes and 0.26 on Waymo, prior $-$0.02 and 0.06).
 
 A deterministic regressor (an ego encoder with a per-frame motion head and squared-error loss, three seeds) has the lowest mean ADE (1.97\,m), as it predicts the average, a slow walk that stops in 2\% of conditions. It has almost no coupling (ECS 0.08, below \method's under our rule) and an FID of 36. Mean ADE alone thus rewards a model that never decides.
 
-The retrieval baseline returns the recorded root paths of the five training sequences whose vehicle path is nearest to the condition's. It beats the prior on mean ADE (2.77 versus 3.03\,m) and ECS (0.16 versus 0.02) under our rule, so the vehicle path is informative without a trained model. \method beats retrieval on both, while retrieval has the better minADE (1.25\,m) and energy score (1.45 versus 1.77).
+The retrieval baseline returns the recorded root paths of the five training sequences whose vehicle path is nearest to the condition's. It beats the prior on mean ADE and ECS under our rule, so the vehicle path is informative without a trained model. \method beats retrieval on both, while retrieval has the better minADE and energy score (Table~\ref{tab:contrasts}).
+
+The released context-free PedGen~\cite{liu2025pedgen} cannot use a vehicle path. Over the first 1.95\,s of its 2\,s horizon, mean ADE on test is 0.575\,m for \method, 0.733\,m for the prior and 0.794\,m for PedGen. PedGen walks at a median 0.65\,m/s versus 1.26\,m/s in our data, so domain mismatch contributes to the gap.
 
 \subsection{FID Does Not See the Conditioning}
 \label{sec:fid}
 
-Read by FID, Table~\ref{tab:main} tells a different story. The best FID belongs to the ego-blind prior trained with IA (2.88), ahead of the best conditional model, \fullseq+IA (3.24). \method has the worst FID of the four main models (5.67) yet is the most accurate on mean ADE and at least as strongly coupled as any. Across the nine diffusion models of Tables~\ref{tab:main} and~\ref{tab:design}, seeds averaged, the rank correlation of FID with mean ADE is $-$0.73 ($p{=}0.02$), so the lower a model's FID, the larger its trajectory error. FID and ECS are not significantly related ($+$0.38, $p{=}0.31$). Fig.~\ref{fig:fidade} shows the single diffusion runs of Table~\ref{tab:main}, which are not independent. Interaction-aware data illustrates the mechanism. It lowers FID for the conditional model and the prior alike, because it changes which motions the model sees. It also worsens mean ADE, minADE and ECS for both encoders (Table~\ref{tab:contrasts}, rows 3--4, five of six under our rule). On test the IA models are no better than their prior on mean ADE, although they are on validation. A marginal metric can reward a change that weakens conditioning.
+Read by FID, Table~\ref{tab:main} tells a different story. The ego-blind prior trained with IA (2.88) is level with the best conditional model, \fullseq+IA (3.24), as their seed ranges overlap. \method has the highest FID of the four main models in every seed pair (5.67), above even its prior (4.64), yet is the most accurate on mean ADE and at least as strongly coupled as any. Across the nine diffusion models of Table~\ref{tab:main} (without row 6) and Section~\ref{sec:design}, seeds averaged, the rank correlation of FID with mean ADE is $-$0.73 ($p{=}0.02$), so the lower a model's FID, the larger its trajectory error. FID and ECS are not significantly related ($+$0.38, $p{=}0.31$). Fig.~\ref{fig:fidade} shows the single runs of these Table~\ref{tab:main} models, which are not independent. Interaction-aware data illustrates the mechanism. It lowers FID for the conditional model and the prior alike, because it changes which motions the model sees. It also worsens mean ADE, minADE and ECS for both encoders (Table~\ref{tab:contrasts}, rows 3--4, five of six under our rule). On test the IA models are no better than their prior on mean ADE, although they are on validation. A marginal metric can reward a change that weakens conditioning.
 
-Guidance buys coupling only up to $w{=}5$. On validation, \method's ECS is 0.25 without guidance ($w{=}1$) and \mbox{0.36--0.37} from 5 to 15. Over that range FID still falls from 4.61 to 3.90, while minADE rises from 1.22 to 1.43\,m. At the FID-selected $w{=}15$ the prior has the better test energy score (1.51 versus 1.77) under our rule. At $w{=}1$, which has the best validation energy score of six scales, \method's test score is 1.40, level with the prior and with retrieval. Its test ECS (0.18) and ADE (2.64\,m) are then worse but still beat the prior under our rule, and its ECS no longer beats retrieval. We keep the prespecified selection by FID, as is standard, but rank models by mean ADE and ECS.
+Guidance buys coupling only up to $w{=}5$. On validation, \method's ECS is 0.25 without guidance ($w{=}1$) and \mbox{0.36--0.37} from 5 to 15. Over that range FID still falls from 4.61 to 3.90, while minADE rises from 1.22 to 1.43\,m. At the FID-selected $w{=}15$ the prior and retrieval have the better test energy score under our rule. Without guidance, the scale with the best validation energy score of six, \method is level with both on that score. It still beats the prior on ADE and ECS, but its ECS no longer beats retrieval (Table~\ref{tab:contrasts}). Each model's scale is the one validation FID selects, as is standard and as fixed before testing. At each matched scale of 5, 10 and 15 on validation, \method keeps its ADE and ECS lead over \fullseq, and IA worsens minADE and ECS for both encoders under our rule. We rank models by mean ADE and ECS.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fid_vs_conditioning.pdf}
-  \caption{Test FID is plotted against per-condition accuracy for 19 training runs (color for model, marker for data recipe). Lower FID goes with \emph{larger} trajectory error (a), its relation to coupling (b) is weaker, and the ego-blind prior on IA data sits among the best FIDs.}
+  \includegraphics[width=0.9\linewidth]{figures/fid_vs_conditioning.pdf}
+  \caption{Test FID is plotted against per-condition accuracy for 19 training runs (color for model, marker for data recipe). Lower FID goes with \emph{larger} trajectory error (a), and its relation to coupling (b) is weaker.}
   \label{fig:fidade}
 \end{figure}
 
@@ -347,34 +355,12 @@ Guidance buys coupling only up to $w{=}5$. On validation, \method's ECS is 0.25 
 Attending to 196 encoder tokens instead of one pooled token worsens mean ADE by 0.26\,m on test and 0.37\,m on validation, our prespecified primary contrast. \fullseq improves coverage (MM 3.92 versus 3.10, minADE lower by 0.11\,m), FID and test Brier (0.162 versus 0.180, level on validation). It processes 201 rather than 6 tokens per step. Without IA, the ECS gap (test 0.31 versus 0.27) meets our rule on validation only. With IA, \method couples better (0.21 versus 0.10). Pretraining aligns only the pooled token.
 
 \paragraph{Freezing and pretraining.}
-Table~\ref{tab:design} compares frozen, trainable and from-scratch encoders under identical selection. Freezing improves test ADE, minADE and ECS over pretrained trainable encoders by 0.09\,m, 0.25\,m and 0.07 before rounding, meeting our rule. On validation, only the latter two do. FID is level (5.67 versus 5.65). The two trainable encoders are indistinguishable on every metric in both partitions, so pretraining helps only while the encoder stays frozen. The prespecified last-checkpoint comparison retains this pattern with worse FID, but its ADE gap to \method (0.07\,m) fails the rule.
-
-\begin{table}[t]
-  \centering
-  \caption{Encoder ablations are three-seed test means. Upper rows use validation-selected checkpoints and guidance (15, 15, 10). Lower rows use the same guidance at the last checkpoint, as decided before testing.}
-  \label{tab:design}
-  \vspace{4pt}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lccccc}
-    \toprule
-    Encoder & FID $\downarrow$ & MM & ADE $\downarrow$ & minADE $\downarrow$ & ECS $\uparrow$ \\
-    \midrule
-    Pretrained, frozen (\method) & 5.67 & 3.10 & 2.43 & 1.65 & 0.31 \\
-    Pretrained, trainable & 5.65 & 2.15 & 2.53 & 1.90 & 0.23 \\
-    From scratch, trainable & 5.77 & 2.03 & 2.50 & 1.87 & 0.24 \\
-    \midrule
-    \multicolumn{6}{l}{\textit{Last checkpoint (epoch 4{,}999)}} \\
-    Pretrained, trainable & 6.78 & 1.64 & 2.51 & 2.01 & 0.23 \\
-    From scratch, trainable & 7.03 & 1.74 & 2.50 & 1.97 & 0.23 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+We retrain \method with a trainable encoder, pretrained or from scratch, under identical selection (three seeds each, guidance 15 and 10). Their test ADE is 2.53 and 2.50\,m, minADE 1.90 and 1.87\,m, ECS 0.23 and 0.24, MM 2.15 and 2.03 and FID 5.65 and 5.77, against 2.43\,m, 1.65\,m, 0.31, 3.10 and 5.67 with the frozen encoder. Freezing thus improves ADE, minADE and ECS over the pretrained trainable encoder under our rule, while FID is level. On validation, only the latter two meet the rule. The two trainable encoders are indistinguishable on every metric in both partitions, so pretraining helps only while the encoder stays frozen. At the last checkpoint, a comparison fixed before testing, the pattern remains with worse FID (6.78 and 7.03), but the ADE gap to \method (0.07\,m) fails the rule.
 
 \subsection{Which Part of the Trajectory Is Used}
 \label{sec:controls}
 
-Table~\ref{tab:controls} manipulates \method's ego input without retraining. A vehicle from another scene removes coupling (ECS 0.00), gives prior-level ADE and worsens Brier from 0.180 to 0.302, as the model reacts confidently to the wrong vehicle. A stationary vehicle also removes most coupling (ECS 0.06), indicating sensitivity to motion beyond position. Continuing the first second at constant velocity retains ECS (0.31 on test, 0.30 versus 0.36 on validation, indistinguishable under our rule) and most of the gain (ADE 2.60\,m). Early motion carries the stop decision, while later input refines the path. The 1\,s ADE cost and all ADE and ECS gaps to stationary, other-scene or zeroed input meet our rule on both partitions.
+Table~\ref{tab:controls} manipulates \method's ego input without retraining. A vehicle from another scene removes coupling (ECS 0.00), gives prior-level ADE and worsens Brier from 0.180 to 0.302, as the model reacts confidently to the wrong vehicle. A stationary vehicle also removes most coupling (ECS 0.06). Continuing the first second at constant velocity retains ECS (0.31 on test, 0.30 versus 0.36 on validation, indistinguishable under our rule) and most of the gain (ADE 2.60\,m). Early motion carries the stop decision, while later input refines the path. The 1\,s ADE cost and all ADE and ECS gaps to stationary, other-scene or zeroed input meet our rule on both partitions.
 
 After the same first second, we let the vehicle continue at constant speed or brake at 2\,m/s$^2$ to a stop. Braking lowers generated stop probability from 0.23 to 0.15 and adds 1.0\,m to the root path on test, both under our rule. Among vehicles faster than 2\,m/s the change is $-$0.11, and $-$0.29 among those whose recorded pedestrian stops ($-$0.28 on validation, where the overall $-$0.03 fails the rule). Shifting the whole path 10\,m away from the pedestrian lowers test stop probability from 0.21 to 0.16. A 10\,m shift closer gives 0.29 if the vehicle still starts at least 5\,m away. Both meet our rule on test, the second also on validation. No recording validates these responses.
 
@@ -405,20 +391,15 @@ After the same first second, we let the vehicle continue at constant speed or br
 \label{sec:rests}
 
 With definitions fixed on validation, 57\% of recorded stops are pedestrians who stand throughout, within a 1\,m radius. \method assigns them stop probability 0.55, versus 0.30 for moving then stopping and 0.13 for walking. Its lead over the prior for moving then stopping (ECS 0.17 versus 0.05) meets our rule on validation only.
-In 99\% of test conditions, pedestrians stay over 2.5\,m from the vehicle's current or later path (median closest approach 10.4\,m). There \method retains ECS 0.31 versus 0.02 and a 0.60\,m ADE gain. The vehicle thus rarely revealed the outcome by reacting, but for the same reason the data holds almost no interaction.
-Geometry explains part of the signal. Stopping occurs in 9\% of cases when the vehicle travels within 10$^\circ$ of the pedestrian's facing axis, versus 40\% beyond 60$^\circ$. Within angle bins, \method's ECS falls to 0.17 (0.29 on validation). A heuristic predicting a stop beyond 10$^\circ$ reaches ECS 0.29 but stops in 65\% of cases, with Brier 0.470.
-Brier does not separate \method from the prior under our rule (test 0.180 versus 0.177, validation 0.156 versus 0.168). \method ranks conditions better on both partitions (test ROC area 0.70 versus 0.53).
+In 99\% of test conditions, pedestrians stay over 2.5\,m from the vehicle's current or later path (median closest approach 10.4\,m). There \method retains ECS 0.31 versus 0.02 and a 0.60\,m ADE gain. The vehicle thus rarely revealed the outcome by reacting, and close interactions are rare.
+Geometry explains much of the signal. Stopping occurs in 9\% of cases when the vehicle travels within 10$^\circ$ of the pedestrian's facing axis, versus 40\% beyond 60$^\circ$, and the prior never sees this angle. As a baseline, we tabulate training stopping rates over this angle and the distance of the vehicle path from the pedestrian's first position (24 cells). The table matches \method's samples in predicting the recorded stop, with test ROC area 0.72 versus 0.70 and Brier score 0.160 versus 0.180, both level under our rule on both partitions. Within the cells of the table, \method retains ECS 0.16 (0.28 on validation) against 0.03 for the prior, meeting our rule. \method thus uses more than this path geometry, as the braking edit on a fixed path also shows, but the geometry accounts for up to half of its score.
+Brier does not separate \method from the prior under our rule (test 0.180 versus 0.177, validation 0.156 versus 0.168). \method ranks conditions better than the prior on both partitions (test ROC area 0.70 versus 0.53).
 
 By a protocol fixed beforehand, we scored the same checkpoints once on root paths of 1{,}327 pedestrians from 114 scenes of everyday drives of our research vehicle. Recorded stops there come from the annotated standing label. \method retains its lead over the prior in ADE (2.74 versus 3.05\,m) and ECS (0.24 versus 0.00) under our rule, but worsens Brier (0.246 versus 0.193). For 60 pedestrians within 2.5\,m of the vehicle's current or later path, or in its path up to 5\,s behind it, neither ADE (4.18 versus 3.86\,m) nor ECS (0.18 versus 0.03) beats the prior under our rule. Brier is again worse (0.317 versus 0.148).
 
 % Mohan CARLA revision. Preserve this hook when syncing the paper.
 \input{figures/carla_main_20261117/figure_block.tex}
 \input{figures/motionbricks_20261117/figure_block.tex}
-
-\subsection{Comparison with PedGen}
-\label{sec:pedgen}
-
-The released context-free PedGen~\cite{liu2025pedgen} cannot use a vehicle path. We compare the shared root path on test over the first 1.95\,s of PedGen's 2\,s horizon. With $K{=}5$, mean ADE is 0.575\,m for \method, 0.632\,m for \fullseq, 0.733\,m for the prior and 0.794\,m for PedGen. \method's 0.22\,m lead over PedGen excludes zero for every seed, but even the ego-blind prior is 0.06\,m closer. PedGen walks at a median 0.65\,m/s versus 1.26\,m/s in our data. Domain mismatch therefore contributes to the gap and motivates retraining for transfer.
 
 \subsection{Qualitative Results}
 \input{figures/motionbricks_20261117/qualitative_text.tex}
@@ -429,21 +410,15 @@ The released context-free PedGen~\cite{liu2025pedgen} cannot use a vehicle path.
 \label{sec:limitations}
 %----------------------------------------------------------------------
 
-FID favors full-sequence attention with interaction-aware data, the most weakly coupled of the four main models. Scene-level splits, multiple seeds, per-condition metrics and a prior trained on the same data are needed alongside FID.
+One pooled token from a frozen encoder makes a latent diffusion model depend on the vehicle. On scenes never seen in training and across seeds, \method has a lower trajectory error than a prior and its stop decisions follow the recorded ones more closely, and both gains vanish when the vehicle is exchanged. The model takes the vehicle's full 9.8\,s path, which suits simulation and scenario generation, where the maneuver under test is known, rather than online prediction. Its protocol of scene-level splits, several seeds, per-condition metrics and a trained prior transfers to other conditional generators.
 
-\begin{itemize}
-  \item \textbf{Body pose quality.} Generated motion inherits canonical body shape, sliding feet and damped articulation (Section~\ref{sec:posequality}). Median skate is 0.93 versus 0.96 for the corresponding labels, and articulation is 0.72 of theirs. Relabeling and retraining remain necessary.
-  \item \textbf{Observational coupling.} Our data holds almost no pedestrian in the vehicle's path, and near it in the everyday drives \method does not beat the prior (Section~\ref{sec:rests}).
-  \item \textbf{Known future.} \method takes the vehicle's full 9.8\,s path, which suits simulation, not online prediction.
-  \item \textbf{Condition and coverage.} The condition excludes maps, other agents and traffic control. Full-body tests rest on nuScenes and Waymo. A robot's 2D trajectory could serve as input after retraining, for example on JRDB~\cite{martinmartin2023jrdb}.
-  \item \textbf{Metrics.} ECS covers stopping only. At the reported guidance the prior has a better energy score than \method (Section~\ref{sec:fid}). FID is benchmark-specific, and no perceptual study was conducted.
-\end{itemize}
+Three gaps remain. First, generated motion inherits the canonical body shape, sliding feet and damped articulation of its labels (Section~\ref{sec:posequality}). Re-solving the legs removes the sliding in a pilot, and Fig.~\ref{fig:realization} shows a pretrained motion model with contact IK restoring articulation and planted feet for a generated sample. Second, the coupling is observational. Up to half of it reflects the path geometry, close interactions are still rare in the recordings, and for the 60 pedestrians near the vehicle's path in the everyday drives \method does not yet beat the prior (Section~\ref{sec:rests}). The staged set is built to grow in this regime. Third, the condition excludes maps, other agents and traffic control, ECS covers stopping only, and no perceptual study was conducted. At the reported guidance the prior has the better energy score (Section~\ref{sec:fid}). A robot's 2D path could serve as input after retraining, \eg on JRDB~\cite{martinmartin2023jrdb}.
 
 %----------------------------------------------------------------------
 \section{CONCLUSION}
 %----------------------------------------------------------------------
 
-\method generates full-body pedestrian motion from a vehicle trajectory through a frozen, pretrained pooled encoder and latent diffusion. It lowers the prior's ADE from 3.03 to 2.43\,m and raises ECS from 0.02 to 0.31, versus 1.97\,m and 0.08 for a deterministic regressor. Coupling remains observational, dominated by standing pedestrians, and responses to edited inputs are unvalidated. FID favors designs with larger ADE and ranks an ego-blind prior first. We recommend per-condition trajectory error and ECS with scene-clustered statistics across seeds. Code, trained models and the nuScenes and staged parts of the paired dataset will be released with this paper, but not the Waymo part or the everyday drives.
+\method generates full-body pedestrian motion from a vehicle trajectory through a frozen, pretrained pooled encoder and latent diffusion. It lowers the prior's ADE from 3.03 to 2.43\,m and raises ECS from 0.02 to 0.31, and the coupling vanishes when the vehicle is exchanged. Per-condition trajectory error and ECS with scene-clustered statistics across seeds reveal this, whereas FID cannot tell a model without vehicle input from the best conditional model. Relabeled poses, more close-range interactions and recordings that validate the responses to edited inputs are the next steps. Code, trained models and the nuScenes and staged parts of the paired dataset will be released with this paper. The Waymo license does not permit us to redistribute the Waymo part, and the everyday drives belong to a larger dataset that will be released separately.
 
 %----------------------------------------------------------------------
 \ifanonymous\else

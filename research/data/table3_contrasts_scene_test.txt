@@ -1,0 +1,12 @@
+split=scene_test N=1182 scenes=91; delta>0 = first cell better; [95% CI, scene bootstrap]; * = rule met (interval excludes 0 and all seed pairs agree)
+pooled vs egoped          ADE +0.259 [+0.174,+0.334]*   minADE -0.112 [-0.176,-0.053]*   ECS +0.038 [-0.001,+0.078]    Energy -0.094 [-0.159,-0.034] 
+pooled_ia vs egoped_ia    ADE +0.076 [-0.035,+0.200]    minADE +0.033 [-0.082,+0.154]    ECS +0.114 [+0.052,+0.178]*   Energy +0.017 [-0.099,+0.139] 
+pooled vs pooled_ia       ADE +0.496 [+0.299,+0.701]*   minADE +0.389 [+0.203,+0.572]*   ECS +0.094 [+0.020,+0.163]*   Energy +0.433 [+0.243,+0.625]*
+egoped vs egoped_ia       ADE +0.313 [+0.112,+0.549]    minADE +0.534 [+0.340,+0.740]*   ECS +0.170 [+0.090,+0.250]*   Energy +0.544 [+0.332,+0.768]*
+pooled vs uncond          ADE +0.594 [+0.415,+0.769]*   minADE -0.344 [-0.462,-0.230]*   ECS +0.285 [+0.177,+0.381]*   Energy -0.254 [-0.396,-0.109]*
+egoped vs uncond          ADE +0.335 [+0.136,+0.542]    minADE -0.232 [-0.340,-0.128]*   ECS +0.248 [+0.148,+0.337]*   Energy -0.160 [-0.303,-0.014]*
+pooled_ia vs uncond_ia    ADE +0.073 [-0.231,+0.352]    minADE -0.515 [-0.770,-0.267]*   ECS +0.206 [+0.128,+0.297]*   Energy -0.636 [-0.928,-0.360]*
+egoped_ia vs uncond_ia    ADE -0.003 [-0.289,+0.258]    minADE -0.548 [-0.803,-0.322]*   ECS +0.093 [+0.039,+0.152]*   Energy -0.653 [-0.919,-0.410]*
+pooled vs retrieval       ADE +0.338 [+0.197,+0.480]*   minADE -0.403 [-0.528,-0.276]*   ECS +0.147 [+0.063,+0.225]*   Energy -0.317 [-0.428,-0.208]*
+pooled@E vs uncond        ADE +0.389 [+0.244,+0.533]*   minADE +0.046 [-0.023,+0.112]    ECS +0.158 [+0.088,+0.218]*   Energy +0.113 [-0.005,+0.227] 
+pooled@E vs retrieval     ADE +0.133 [+0.020,+0.241]*   minADE -0.013 [-0.082,+0.059]    ECS +0.020 [-0.035,+0.079]    Energy +0.050 [-0.030,+0.129] 

@@ -1,0 +1,61 @@
+# Training time of the models of the paper, wall clock of the training jobs on the cluster.
+# Source: sacct -X of the job accounting, read on 2026-12-10. Every job ran on one NVIDIA H100 (partition h100).
+# The time of a job includes unpacking the data at its start and the validation passes during training.
+# Jobs under one minute are the links of a job chain that found the run complete (or failed at start).
+# File naming: pooled = EgoPed, egoped = Full sequence.
+
+VAE (rs1_vae_latent4, 6,000 epochs): 48 h 53 min
+    job 1187329   1-00:00:20  TIMEOUT    start 2026-10-30T22:17:09
+    job 1187330   1-00:00:00  TIMEOUT    start 2026-10-31T22:17:42
+    job 1187331     00:53:14  COMPLETED  start 2026-11-01T22:17:56
+    job 1187332     00:00:03  COMPLETED  start 2026-11-01T23:14:07
+Ego encoder, pooled (rs1_enc_pooled): 2 h 44 min
+    job 1187334     02:44:34  COMPLETED  start 2026-11-01T23:15:11
+Ego encoder, full sequence (rs1_enc_fullseq): 1 h 30 min
+    job 1187333     01:30:20  COMPLETED  start 2026-11-01T23:14:40
+Diffusion, EgoPed, seed 1234 (rs1_pooled_s1234, 5,000 epochs): 46 h 22 min
+    job 1187341   1-00:00:03  TIMEOUT    start 2026-11-02T02:00:16
+    job 1187342     22:22:25  COMPLETED  start 2026-11-03T02:00:44
+    job 1187343     00:00:04  COMPLETED  start 2026-11-04T00:23:20
+Diffusion, EgoPed, seed 2345 (rs1_pooled_s2345, 5,000 epochs): 46 h 18 min
+    job 1187353   1-00:00:01  TIMEOUT    start 2026-11-02T02:02:48
+    job 1187354     22:18:40  COMPLETED  start 2026-11-03T02:03:16
+    job 1187355     00:00:05  COMPLETED  start 2026-11-04T00:22:14
+Diffusion, EgoPed, seed 3456 (rs1_pooled_s3456, 5,000 epochs): 46 h 16 min
+    job 1187365   1-00:00:21  TIMEOUT    start 2026-11-02T02:04:28
+    job 1187366     22:15:38  COMPLETED  start 2026-11-03T02:05:17
+    job 1187367     00:00:14  COMPLETED  start 2026-11-04T00:21:08
+Diffusion, Full sequence, seed 1234 (rs1_egoped_s1234, 5,000 epochs): 35 h 53 min
+    job 1187335     18:56:57  FAILED     start 2026-11-02T02:00:16
+    job 1187336     00:00:07  FAILED     start 2026-11-02T20:57:36
+    job 1187337     00:00:03  FAILED     start 2026-11-02T21:00:05
+    job 1204006     16:56:31  COMPLETED  start 2026-11-02T21:25:09
+    job 1204007     00:00:03  COMPLETED  start 2026-11-03T17:04:03
+    job 1204008     00:00:02  COMPLETED  start 2026-11-03T17:04:33
+Diffusion, Full sequence, seed 2345 (rs1_egoped_s2345, 5,000 epochs): 36 h 03 min
+    job 1187347     19:02:07  FAILED     start 2026-11-02T02:00:46
+    job 1187348     00:00:22  FAILED     start 2026-11-02T21:03:04
+    job 1187349     00:00:02  FAILED     start 2026-11-02T21:03:31
+    job 1204009     17:00:02  COMPLETED  start 2026-11-02T21:25:09
+    job 1204010     00:00:20  COMPLETED  start 2026-11-03T17:04:03
+    job 1204011     00:00:29  COMPLETED  start 2026-11-03T17:04:33
+Diffusion, Full sequence, seed 3456 (rs1_egoped_s3456, 5,000 epochs): 35 h 50 min
+    job 1187359     18:56:32  FAILED     start 2026-11-02T02:03:19
+    job 1187360     00:00:01  FAILED     start 2026-11-02T21:00:05
+    job 1187361     00:00:01  FAILED     start 2026-11-02T21:00:16
+    job 1204012     16:54:04  COMPLETED  start 2026-11-02T21:25:09
+    job 1204013     00:00:09  COMPLETED  start 2026-11-03T14:19:21
+    job 1204014     00:00:02  COMPLETED  start 2026-11-03T14:19:31
+
+Diffusion, EgoPed: mean over three seeds 46 h 19 min (range 46 h 16 min to 46 h 22 min)
+Diffusion, Full sequence: mean over three seeds 35 h 55 min (range 35 h 50 min to 36 h 03 min)
+
+# The first job of each full-sequence run ended in state FAILED after about 19 h (the accounting does not give the
+# cause), and the run resumed from its last checkpoint. Its total therefore contains the epochs between that
+# checkpoint and the failure twice.
+# The EgoPed runs have the same median time per 100 epochs as the full-sequence runs (cross-check below) but
+# slower stretches, so their wall clock is about 10 h longer. The paper quotes the wall clock.
+
+# Cross-check from the time stamps of the 50 checkpoints (one every 100 epochs), seed 1234.
+rs1_pooled_s1234: median 41.9 min per 100 epochs, mean 55.2 min, first to last checkpoint 45.0 h
+rs1_egoped_s1234: median 42.0 min per 100 epochs, mean 43.6 min, first to last checkpoint 35.6 h
